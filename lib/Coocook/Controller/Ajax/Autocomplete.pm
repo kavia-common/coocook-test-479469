@@ -14,20 +14,20 @@ sub base : Chained('/base') PathPart('autocomplete') CaptureArgs(0) { }
 # TODO deterministic sort order?
 # TODO rank direct matches first
 
-sub organizations_users : GET HEAD Chained('base') Args(0) RequiresCapability('autocomplete_users')
-{
+sub organizations_users : GET HEAD Chained('base') Args(0)
+  RequiresCapability('autocomplete_organizations')    # wrap these two lines
+  RequiresCapability('autocomplete_users') {
     my ( $self, $c ) = @_;
 
     my $search = $c->req->params->get('search');
 
-    my $users = $c->model('Autocomplete')->organizations_users($search)
+    my $organizations_users = $c->model('Autocomplete')->organizations_users($search)
       or $c->detach('/error/bad_request');
 
-    $c->stash( ajax_response => $users );
+    $c->stash( ajax_response => $organizations_users );
 }
 
-sub users : GET HEAD Chained('base') Args(0) RequiresCapability('autocomplete_organizations')
-  RequiresCapability('autocomplete_users') {
+sub users : GET HEAD Chained('base') Args(0) RequiresCapability('autocomplete_users') {
     my ( $self, $c ) = @_;
 
     my $search = $c->req->params->get('search');
