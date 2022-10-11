@@ -70,4 +70,56 @@ sub assert_no_sth ($self) {
     defined( $self->cursor->{sth} ) and croak "Statement already running";
 }
 
+=head2 $rs->like_best_match( $search_string, \@columns )
+
+Search for rows that have any of C<@columns> C<LIKE> C<$search_string>
+and order results by
+
+=over 4
+
+=item 1.
+
+complete match in any column
+
+=item 2.
+
+match at the start of any column
+
+=item 3.
+
+match anywhere in any column
+
+=back
+
+=cut
+
+sub like_best_match {
+    my ( $self, $search, $columns ) = @_;
+
+    my $match_complete = $search;
+    my $match_start    = "$search%";
+    my $match_anywhere = "%$search%";
+
+    my $columns_like = join ' OR ', map { "$_ LIKE ?" } @$columns;
+
+    return $self->search(
+        [    # OR
+            map +{ $_ => { like => $match_anywhere } }, @$columns
+        ],
+        {
+            order_by => \[
+                <<~SQL,
+                CASE
+                    WHEN $columns_like THEN 1
+                    WHEN $columns_like THEN 2
+                    WHEN $columns_like THEN 3
+                    ELSE "this should never happen" / 0
+                END
+                SQL
+                map { ($_) x @$columns } ( $match_complete, $match_start, $match_anywhere )
+            ],
+        }
+    );
+}
+
 1;

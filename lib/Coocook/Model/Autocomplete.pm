@@ -23,50 +23,25 @@ sub ACCEPT_CONTEXT ( $self, $c, @args ) {
 sub organizations_users ( $self, $search ) {
     defined $search or return;
 
-    my $match_complete = $search;
-    my $match_start    = "$search%";
-    my $match_anywhere = "%$search%";
+    my @columns = qw( name display_name );
 
     my $organizations = $self->schema->resultset('Organization')->hri->search(
-        [    # OR
-            name         => { like => $match_anywhere },
-            display_name => { like => $match_anywhere },
-        ],
+        undef,
         {
-            columns    => [ 'name', 'display_name' ],
+            columns    => \@columns,
             '+columns' => { type => \q('organization' AS type) },
         }
     );
 
     my $users = $self->schema->resultset('User')->hri->search(
-        [    # OR
-            name         => { like => $match_anywhere },
-            display_name => { like => $match_anywhere },
-        ],
+        undef,
         {
-            columns    => [ 'name', 'display_name' ],
+            columns    => \@columns,
             '+columns' => { type => \q('user' AS type) },
         }
     );
 
-    my $union = $organizations->union($users)->search(
-        undef,
-        {
-            order_by => \[
-                <<~SQL,
-                CASE
-                    WHEN name LIKE ? OR display_name LIKE ? THEN 1
-                    WHEN name LIKE ? OR display_name LIKE ? THEN 2
-                    WHEN name LIKE ? OR display_name LIKE ? THEN 3
-                    ELSE "this should never happen" / 0
-                END
-                SQL
-                ($match_complete) x 2,
-                ($match_start) x 2,
-                ($match_anywhere) x 2,
-            ],
-        }
-    );
+    my $union = $organizations->union($users)->like_best_match( $search, \@columns );
 
     return [ $union->all ];
 }
@@ -74,34 +49,11 @@ sub organizations_users ( $self, $search ) {
 sub users ( $self, $search ) {
     defined $search or return;
 
-    my $match_complete = $search;
-    my $match_start    = "$search%";
-    my $match_anywhere = "%$search%";
+    my @columns = qw( name display_name );
 
-    my $users = $self->schema->resultset('User')->search(
-        [    # OR
-            name         => { like => $match_anywhere },
-            display_name => { like => $match_anywhere },
-        ],
-        {
-            columns  => [ 'name', 'display_name' ],
-            order_by => \[
-                <<~SQL,
-                CASE
-                    WHEN name LIKE ? OR display_name LIKE ? THEN 1
-                    WHEN name LIKE ? OR display_name LIKE ? THEN 2
-                    WHEN name LIKE ? OR display_name LIKE ? THEN 3
-                    ELSE "this should never happen" / 0
-                END
-                SQL
-                ($match_complete) x 2,
-                ($match_start) x 2,
-                ($match_anywhere) x 2,
-            ],
-        }
-    );
+    my $users = $self->schema->resultset('User')->hri->search( undef, { columns => \@columns } );
 
-    return [ $users->hri->all ];
+    return [ $users->like_best_match( $search, \@columns )->all ];
 }
 
 1;
