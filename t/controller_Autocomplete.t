@@ -16,8 +16,8 @@ subtest users => sub {
     $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
     $t->json_is(
         [
-            { name => "john_doe", display_name => "John Doe" },
             { name => "other",    display_name => "Other User" },
+            { name => "john_doe", display_name => "John Doe" },
         ]
     );
 
@@ -36,8 +36,8 @@ subtest organizations_users => sub {
     $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
     $t->json_is(
         [
-            { type => 'user',         name => 'other',    display_name => 'Other User' },
             { type => 'organization', name => 'TestData', display_name => 'Test Data' },
+            { type => 'user',         name => 'other',    display_name => 'Other User' },
         ]
     );
 
