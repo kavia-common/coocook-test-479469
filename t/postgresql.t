@@ -20,7 +20,7 @@ my @created_dbs;
 BEGIN {
     # show progress 1/x as early as possible
     $FIRST_PGSQL_SCHEMA_VERSION = 21;
-    plan tests => 3 + ( $Coocook::Schema::VERSION - $FIRST_PGSQL_SCHEMA_VERSION ) + 14;
+    plan tests => 3 + ( $Coocook::Schema::VERSION - $FIRST_PGSQL_SCHEMA_VERSION ) + 15;
 
     local $@ = undef;
     my $psql = eval {
@@ -417,6 +417,19 @@ subtest "issue #346 unit conversions not normalized after import" => sub {
     }
 
     ok !$test_non_normalized_units_exist->(), "all unit conversions are normalized";
+};
+
+subtest "ResultSet->like_best_match()" => sub {
+    ok my $users =
+      $schema_from_dbic->resultset('User')->like_best_match( 'o', [ 'name', 'display_name' ] );
+
+    my @matches = $users->all;
+    is [ map { $_->name } @matches ] => [qw( other john_doe )],
+      "matches in order";
+
+    my @ids = map { $_->id } @matches;
+    isnt \@ids => [ sort { $a <=> $b } @matches ],
+      "match order doesn't equal natural sort order";    # test would be broken
 };
 
 # explicitly destroy DBIC objects before Pg.

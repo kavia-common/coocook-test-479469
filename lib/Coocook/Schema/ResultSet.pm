@@ -113,7 +113,7 @@ sub like_best_match {
                     WHEN $columns_like THEN 1
                     WHEN $columns_like THEN 2
                     WHEN $columns_like THEN 3
-                    ELSE "this should never happen" / 0
+                    ELSE NULL -- PostgreSQL calculates this for all rows, even not matching at all
                 END
                 SQL
                 map { ($_) x @$columns } ( $match_complete, $match_start, $match_anywhere )
