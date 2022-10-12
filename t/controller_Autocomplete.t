@@ -11,7 +11,15 @@ $t->get_ok('/');
 $t->login_ok( 'john_doe', 'P@ssw0rd' );
 
 subtest users => sub {
-    $t->get_ok('/autocomplete/users?search=o');
+    $t->get('/autocomplete/users');
+    $t->status_is(400);
+
+    $t->get_ok('/autocomplete/users?search=zzz');
+    $t->status_is(200);
+    $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
+    $t->json_is( [] );
+
+    $t->get_ok( my $matching_url = '/autocomplete/users?search=o' );
     $t->status_is(200);
     $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
     $t->json_is(
@@ -21,16 +29,21 @@ subtest users => sub {
         ]
     );
 
-    $t->get_ok('/autocomplete/users?search=zzz');
+    $t->get_ok( $matching_url . '&ignore=other' );
+    $t->status_is(200);
+    $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
+    $t->json_is( [ hash { field name => 'john_doe'; etc } ] );
+};
+
+subtest organizations_users => sub {
+    $t->get('/autocomplete/organizations_users');
+    $t->status_is(400);
+
+    $t->get_ok('/autocomplete/organizations_users?search=zzz');
     $t->status_is(200);
     $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
     $t->json_is( [] );
 
-    $t->get('/autocomplete/users');
-    $t->status_is(400);
-};
-
-subtest organizations_users => sub {
     $t->get_ok('/autocomplete/organizations_users?search=s');
     $t->status_is(200);
     $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
@@ -40,12 +53,4 @@ subtest organizations_users => sub {
             { type => 'user',         name => 'other',    display_name => 'Other User' },
         ]
     );
-
-    $t->get_ok('/autocomplete/organizations_users?search=zzz');
-    $t->status_is(200);
-    $t->header_is( 'Content-Type' => 'application/json; charset=utf-8' );
-    $t->json_is( [] );
-
-    $t->get('/autocomplete/organizations_users');
-    $t->status_is(400);
 };

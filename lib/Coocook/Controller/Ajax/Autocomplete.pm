@@ -17,9 +17,10 @@ sub organizations_users : GET HEAD Chained('base') Args(0)
   RequiresCapability('autocomplete_users') {
     my ( $self, $c ) = @_;
 
-    my $search = $c->req->params->get('search');
+    my $organizations_users = $c->model('Autocomplete')
+      ->organizations_users( $c->req->params->get('search'), [ $c->req->params->get_all('ignore') ] );
 
-    my $organizations_users = $c->model('Autocomplete')->organizations_users($search)
+    $organizations_users
       or $c->detach('/error/bad_request');
 
     $c->stash( ajax_response => $organizations_users );
@@ -28,9 +29,10 @@ sub organizations_users : GET HEAD Chained('base') Args(0)
 sub users : GET HEAD Chained('base') Args(0) RequiresCapability('autocomplete_users') {
     my ( $self, $c ) = @_;
 
-    my $search = $c->req->params->get('search');
+    my $users = $c->model('Autocomplete')
+      ->users( $c->req->params->get('search'), [ $c->req->params->get_all('ignore') ] );
 
-    my $users = $c->model('Autocomplete')->users($search)
+    $users
       or $c->detach('/error/bad_request');
 
     $c->stash( ajax_response => $users );

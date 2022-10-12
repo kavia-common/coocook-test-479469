@@ -20,13 +20,20 @@ sub ACCEPT_CONTEXT ( $self, $c, @args ) {
     return $self;
 }
 
-sub organizations_users ( $self, $search ) {
+sub organizations_users ( $self, $search, $ignore = undef ) {
     defined $search or return;
 
     my @columns = qw( name display_name );
 
+    my ($ignore_cond) =
+      map {
+            ref eq 'ARRAY' ? { name => { -not_in => $_ } }
+          : defined        ? { name => { '!='    => $_ } }
+          : undef
+      } $ignore;
+
     my $organizations = $self->schema->resultset('Organization')->hri->search(
-        undef,
+        $ignore_cond,
         {
             columns    => \@columns,
             '+columns' => { type => \q('organization' AS type) },
@@ -34,7 +41,7 @@ sub organizations_users ( $self, $search ) {
     );
 
     my $users = $self->schema->resultset('User')->hri->search(
-        undef,
+        $ignore_cond,
         {
             columns    => \@columns,
             '+columns' => { type => \q('user' AS type) },
@@ -46,14 +53,22 @@ sub organizations_users ( $self, $search ) {
     return [ $union->all ];
 }
 
-sub users ( $self, $search ) {
+sub users ( $self, $search, $ignore = undef ) {
     defined $search or return;
 
     my @columns = qw( name display_name );
 
-    my $users = $self->schema->resultset('User')->hri->search( undef, { columns => \@columns } );
+    my $users = $self->schema->resultset('User')->search(
+        map(    # perltidy
+            ref eq 'ARRAY' ? { name => { -not_in => $_ } }
+            : defined      ? { name => { '!='    => $_ } }
+            : undef,
+            $ignore
+        ),
+        { columns => \@columns }
+    );
 
-    return [ $users->like_best_match( $search, \@columns )->all ];
+    return [ $users->like_best_match( $search, \@columns )->hri->all ];
 }
 
 1;
