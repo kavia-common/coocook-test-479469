@@ -89,6 +89,10 @@ match at the start of any column
 
 match anywhere in any column
 
+=item 4.
+
+alphabetically by C<@columns> in given order
+
 =back
 
 =cut
@@ -107,16 +111,19 @@ sub like_best_match {
             map +{ $_ => { like => $match_anywhere } }, @$columns
         ],
         {
-            order_by => \[
-                <<~SQL,
-                CASE
-                    WHEN $columns_like THEN 1
-                    WHEN $columns_like THEN 2
-                    WHEN $columns_like THEN 3
-                    ELSE NULL -- PostgreSQL calculates this for all rows, even not matching at all
-                END
-                SQL
-                map { ($_) x @$columns } ( $match_complete, $match_start, $match_anywhere )
+            order_by => [
+                \[
+                    <<~SQL,
+                    CASE
+                        WHEN $columns_like THEN 1
+                        WHEN $columns_like THEN 2
+                        WHEN $columns_like THEN 3
+                        ELSE NULL -- PostgreSQL calculates this for all rows, even not matching at all
+                    END
+                    SQL
+                    map { ($_) x @$columns } ( $match_complete, $match_start, $match_anywhere )
+                ],
+                @$columns    # fallback: alphabetically
             ],
         }
     );

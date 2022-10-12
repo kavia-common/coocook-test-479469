@@ -11,7 +11,6 @@ sub base : Chained('/base') PathPart('autocomplete') CaptureArgs(0) { }
 # TODO limit number of results
 # TODO sanitize input?
 # TODO split words in input
-# TODO deterministic sort order?
 
 sub organizations_users : GET HEAD Chained('base') Args(0)
   RequiresCapability('autocomplete_organizations')    # wrap these two lines

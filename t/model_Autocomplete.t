@@ -29,7 +29,10 @@ subtest organizations_users => sub {
                 name_fc        => $_,
                 display_name   => $_,
             },
-            qw( _x x_ x y z )
+            qw(
+              _x x_ x y z
+              sort_c sort_a sort_b
+            )
         ]
     );
 
@@ -39,13 +42,53 @@ subtest organizations_users => sub {
         hash { field name => '_x'; etc },    # match anywhere
       ],
       "matches sorted by best match";
+
+    is $autocomplete->organizations_users('sort_') => [
+        hash { field name => 'sort_a'; etc },
+        hash { field name => 'sort_b'; etc },
+        hash { field name => 'sort_c'; etc },
+      ],
+      "matches of equal priority sorted alphabetically";
 };
 
 subtest users => sub {
     is $autocomplete->users('foobar') => [];
 
-    is $autocomplete->users('o') => bag {
-        item hash { field name => 'john_doe'; etc };
-        item hash { field name => 'other';    etc };
-    };
+    is $autocomplete->users('john_doe') => [
+        {
+            name         => 'john_doe',
+            display_name => 'John Doe',
+        }
+      ],
+      "format of a single user hash";
+
+    $db->resultset('User')->populate(
+        [
+            map +{
+                name          => $_,
+                name_fc       => $_,
+                display_name  => $_,
+                email_fc      => $_,
+                password_hash => $_,
+            },
+            qw(
+              _x x_ x y z
+              sort_c sort_a sort_b
+            )
+        ]
+    );
+
+    is $autocomplete->users('x') => [
+        hash { field name => 'x';  etc },    # complete match
+        hash { field name => 'x_'; etc },    # match at start
+        hash { field name => '_x'; etc },
+      ],
+      "matches sorted by best match";
+
+    is $autocomplete->users('sort_') => [
+        hash { field name => 'sort_a'; etc },
+        hash { field name => 'sort_b'; etc },
+        hash { field name => 'sort_c'; etc },
+      ],
+      "matches of equal priority sorted alphabetically";
 };
