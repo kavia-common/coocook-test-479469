@@ -60,6 +60,7 @@ END {    # remove temporary databases
 }
 
 # these are only loaded if test requirements are fulfilled
+use Coocook::Model::Autocomplete;
 use Coocook::Model::ProjectImporter;
 use Coocook::Script::Dbck;
 use Data::Dumper;
@@ -430,6 +431,20 @@ subtest "ResultSet->like_best_match()" => sub {
     my @ids = map { $_->id } @matches;
     isnt \@ids => [ sort { $a <=> $b } @matches ],
       "match order doesn't equal natural sort order";    # test would be broken
+
+    ok my $autocomplete = Coocook::Model::Autocomplete->new( schema => $schema_from_dbic );
+
+    is $autocomplete->organizations_users('S') => bag {    # order of org/user undefined
+        item hash { field display_name => 'Other User'; etc };
+        item hash { field display_name => 'Test Data';  etc };
+    },
+      "organizations_users() is case insensitive";
+
+    is $autocomplete->users('E') => [
+        hash { field display_name => 'John Doe';   etc },
+        hash { field display_name => 'Other User'; etc },
+      ],
+      "organizations_users() is case insensitive";
 };
 
 # explicitly destroy DBIC objects before Pg.
