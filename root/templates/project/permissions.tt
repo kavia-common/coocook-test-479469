@@ -91,6 +91,7 @@ has_admin = 0 %]
                   required
                   name="id"
                   data-url="/autocomplete/organizations_users"
+                  additionalQuery="exclude_project=[% project.id %]"
                   static-base-uri="[% uri_for_static('/') %]"
                 ></cc-search>
             </div>

@@ -80,6 +80,7 @@ has_admin = 0 %]
                   required
                   name="name"
                   data-url="/autocomplete/users"
+                  additionalQuery="exclude_organization=[% organization.id %]"
                   static-base-uri="[% uri_for_static('/') %]"
                 ></cc-search>
                 <input class="delete-by-autocomplete-js" required name="name" type="text">
