@@ -36,6 +36,10 @@
     <link rel="apple-touch-icon-precomposed" [% IF sizes.length %]sizes="[% sizes %]"[% END %] href="[% icon_urls.$sizes %]">
 [% END %]
 
+[% IF material_icons_font_url %]
+    <link rel="preload" href="[% material_icons_font_url %]" as="font" type="font/ttf" crossorigin>
+[% END %]
+
 [% FOREACH path IN css %]
     <link rel="stylesheet" href="[% path %]">
 [% END %]

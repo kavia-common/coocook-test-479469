@@ -309,6 +309,8 @@ sub end : ActionClass('RenderView') {
     # remove subitems that have the 'forbidden' flag
     @{ $c->stash->{submenu_items} } = grep { not $_->{forbidden} } @{ $c->stash->{submenu_items} };
 
+    $c->stash( material_icons_font_url =>
+          $c->uri_for_static('/lib/material-design-icons/MaterialIcons-Regular.ttf') );
     for ( @{ $c->stash->{css} }, @{ $c->stash->{js} } ) {
         $_ = $c->uri_for_static($_);
     }
