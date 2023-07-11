@@ -106,7 +106,7 @@ package WebDependency {
 
         my $pkg_id         = $self->name . '@' . $self->version;
         my $status_width   = length "SUCCESS";
-        my $terminal_width = Term::Size::Any::chars() || die "Can't determine terminal width";
+        my $terminal_width = Term::Size::Any::chars() || 80;
         my $command_width  = length "$command ";
         my $right_margin   = 1;
         my $status_margin  = 1;
