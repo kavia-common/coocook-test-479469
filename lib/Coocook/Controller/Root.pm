@@ -169,6 +169,10 @@ sub auto : Private {
         $c->stash( terms_url => $c->uri_for_action('/terms/index') );
     }
 
+    # TODO set correct version number
+    $c->stash( version => '0.42');
+    $c->stash( git_revision => 'c56195d5');
+
     return 1;    # important
 }
 

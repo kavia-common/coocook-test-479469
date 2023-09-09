@@ -235,6 +235,9 @@
 [% IF terms_url %]
                         <li><a class="dark-link" href="[% terms_url %]">Terms</a></li>
 [% END %]
+[% IF version %]
+                        <li class="text-muted">Coocook version [% version %][% IF git_revision %].[% git_revision %][% END %]</li>
+[% END %]
                     </ul>
 
                 </div>
