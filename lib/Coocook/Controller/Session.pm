@@ -84,4 +84,16 @@ sub logout : POST Chained('/base') Args(0) RequiresCapability('logout') {
     $c->detach('/_validated_redirect');
 }
 
+sub stop_impersonation : POST Chained('/base') Args(0) {
+    my ( $self, $c ) = @_;
+
+    my $real_username         = delete $c->session->{real_username};
+    my $impersonated_username = $c->user->name;
+
+    my $real_user = $c->find_user( { name => $real_username } );
+    $c->set_authenticated($real_user);
+
+    $c->redirect_detach( $c->uri_for_action( '/admin/user/show', [$impersonated_username] ) );
+}
+
 1;

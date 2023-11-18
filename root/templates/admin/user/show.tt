@@ -4,6 +4,10 @@
 
 <p>Username: [% user_object.name %]</p>
 
+<form method="post" action="[% impersonate_url || '' %]">
+    <input type="submit" value="Impersonate (log in as)" [% 'disabled' UNLESS impersonate_url %]>
+</form>
+
 <p>Status: [% status %]</p>
 
 [% IF discard_url %]

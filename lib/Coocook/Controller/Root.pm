@@ -132,6 +132,16 @@ sub begin : Private {
     if ( $c->user ) {
         $robots->index(0);
 
+        if ( my $real_username = $c->session->{real_username} ) {
+            my $real_user = $c->model('DB::User')->find( { name => $real_username } )
+              or die "Stored invalid username in session";
+
+            $c->stash(
+                real_user              => $real_user,
+                stop_impersonation_url => $c->uri_for_action('/session/stop_impersonation'),
+            );
+        }
+
         $c->stash(
             dashboard_url => $c->stash->{homepage_url},
             settings_url  => $c->uri_for_action('/settings/index'),

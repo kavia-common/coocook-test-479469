@@ -44,6 +44,16 @@
 
 <body>
     <header class="sticky-top">
+[% IF real_user %]
+        <div class="alert alert-warning m-0 p-2 text-center">
+            [% real_user.display_name | html %], you are currently impersonating
+            [% user.display_name | html %] ([% user.name %]).
+            <form method="post" action="[% stop_impersonation_url %]" class="d-inline">
+                <input type="submit" value="Stop impersonation" class="btn btn-primary">
+            </form>
+        </div>
+[% END %]
+
         <nav>
             <div class="navbar navbar-expand-xl navbar-dark bg-dark py-0">
                 <div class="container-md">

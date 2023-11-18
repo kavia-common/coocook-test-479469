@@ -338,7 +338,7 @@ my @rules = (
             $user->id != $user_object->id     or return;
             return 1;
         },
-        grants_capabilities => ['toggle_site_owner'],
+        grants_capabilities => [ 'impersonate_user', 'toggle_site_owner' ],
     },
     {
         needs_input => [ 'user', 'user_object' ],

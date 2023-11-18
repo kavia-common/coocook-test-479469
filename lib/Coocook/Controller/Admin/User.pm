@@ -62,7 +62,9 @@ sub show : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('man
         public_profile_url       => $c->uri_for_action( '/user/show', [ $user->name ] ),
         update_url               => $c->uri_for( $self->action_for('update'), [ $user->name ] ),
         roles                    => { map { $_ => 1 } $user->roles },
-        discard_url => $c->uri_for_action_if_permitted( $self->action_for('discard'), [ $user->name ] ),
+        discard_url     => $c->uri_for_action_if_permitted( $self->action_for('discard'), [ $user->name ] ),
+        impersonate_url =>
+          $c->uri_for_action_if_permitted( $self->action_for('impersonate'), [ $user->name ] ),
     );
 
     my $permissions = $user->projects_users->search(
@@ -174,6 +176,20 @@ sub discard : POST Chained('base') Args(0) RequiresCapability('discard_user') {
     );
 
     $c->redirect_detach( $c->uri_for( $self->action_for('index') ) );
+}
+
+sub impersonate : POST Chained('base') Args(0) RequiresCapability('impersonate_user') {
+    my ( $self, $c ) = @_;
+
+    # the admin
+    $c->session( real_username => $c->user->name );
+
+    # the user object
+    my $impersonated_user =
+      $c->find_user( { id => $c->stash->{user_object}->id } );    # TODO how to avoid double query?
+    $c->set_authenticated($impersonated_user);
+
+    $c->redirect_detach( $c->uri_for('/') );
 }
 
 __PACKAGE__->meta->make_immutable;
