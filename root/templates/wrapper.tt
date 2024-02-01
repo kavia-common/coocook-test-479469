@@ -48,7 +48,7 @@
         <div class="alert alert-warning m-0 p-2 text-center">
             [% real_user.display_name | html %], you are currently impersonating
             [% user.display_name | html %] ([% user.name %]).
-            <form method="post" action="[% stop_impersonation_url %]" class="d-inline">
+            <form method="post" action="[% stop_impersonation_url %]" class="d-inline" name="stop-impersonation">
                 <input type="submit" value="Stop impersonation" class="btn btn-primary">
             </form>
         </div>
