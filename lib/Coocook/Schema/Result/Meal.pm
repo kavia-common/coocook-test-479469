@@ -51,6 +51,9 @@ __PACKAGE__->has_many(          # includes this meal itself
         'foreign.date'       => 'self.date',
         'foreign.project_id' => 'self.project_id',
     },
+    {
+        cascade_delete => 0,
+    }
 );
 
 __PACKAGE__->meta->make_immutable;
