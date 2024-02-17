@@ -239,9 +239,9 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
 
     my $plan = $c->model('Plan');
 
-    my $moved = $plan->resolve_meal_dish_path( $project, $source_path );
+    my $moved_item = $plan->resolve_meal_dish_path( $project, $source_path );
     return $c->stash->{json_data} = { error => { message => 'Invalid source_path' } }
-      unless ( defined $moved );
+      unless ( defined $moved_item );
 
     my $target = $plan->resolve_meal_dish_path( $project, $target_path );
     return $c->stash->{json_data} = { error => { message => 'Invalid target_path' } }
@@ -250,12 +250,12 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
     if (   $source_path->{item_type} eq 'dish'
         && $target_path->{item_type} eq 'dish' )
     {
-        $moved->move_to_group( { meal_id => $target->meal->id }, $target->position );
+        $moved_item->move_to_group( { meal_id => $target->meal->id }, $target->position );
     }
     elsif ($source_path->{item_type} eq 'dish'
         && $target_path->{item_type} eq 'meal' )
     {
-        $moved->move_to_group( { meal_id => $target->id }, $direction eq "over" ? 1 : undef );
+        $moved_item->move_to_group( { meal_id => $target->id }, $direction eq "over" ? 1 : undef );
     }
     elsif ($source_path->{item_type} eq 'meal'
         && $target_path->{item_type} eq 'dish' )
@@ -280,22 +280,22 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
         $moved->move_to_group( { project_id => $project->id, date => $target->date }, $target->position );
     }
 
-    $moved = $moved->for_meals_dishes_editor;
+    $moved_item = $moved_item->for_meals_dishes_editor;
     if ( $source_path->{item_type} eq 'dish' ) {
-        $moved->{delete_url} =
-          $c->project_uri( '/dish/delete_ajax', $moved->{id} )->as_string;
-        $moved->{update_url} =
-          $c->project_uri( '/dish/update_ajax', $moved->{id} )->as_string;
+        $moved_item->{delete_url} =
+          $c->project_uri( '/dish/delete_ajax', $moved_item->{id} )->as_string;
+        $moved_item->{update_url} =
+          $c->project_uri( '/dish/update_ajax', $moved_item->{id} )->as_string;
     }
     elsif ( $source_path->{item_type} eq 'meal' ) {
-        $moved->{delete_dishes_url} =
-          $c->project_uri( '/meal/delete_dishes', $moved->{id} )->as_string;
-        $moved->{delete_url} =
-          $c->project_uri( '/meal/delete', $moved->{id} )->as_string;
-        $moved->{update_url} =
-          $c->project_uri( '/meal/update', $moved->{id} )->as_string;
+        $moved_item->{delete_dishes_url} =
+          $c->project_uri( '/meal/delete_dishes', $moved_item->{id} )->as_string;
+        $moved_item->{delete_url} =
+          $c->project_uri( '/meal/delete', $moved_item->{id} )->as_string;
+        $moved_item->{update_url} =
+          $c->project_uri( '/meal/update', $moved_item->{id} )->as_string;
     }
-    $c->stash->{json_data} = $moved;
+    $c->stash->{json_data} = $moved_item;
 }
 
 sub settings : GET HEAD Chained('submenu') PathPart('settings') Args(0)
