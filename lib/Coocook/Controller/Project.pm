@@ -4,6 +4,7 @@ use Coocook::Base qw(Moose);
 
 use DateTime;
 use JSON::MaybeXS qw/to_json/;
+use PerlX::Maybe;
 
 BEGIN { extends 'Coocook::Controller' }
 
@@ -248,8 +249,6 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
     return $c->stash->{json_data} = { error => { message => 'Invalid target_path' } }
       unless ( defined $target );
 
-    $moved_item->set_column( name => $new_name ) if ( defined $new_name );
-
     if (   $source_path->{item_type} eq 'dish'
         && $target_path->{item_type} eq 'dish' )
     {
@@ -280,7 +279,14 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
             $c->response->status(400);
             return;
         }
-        $moved->move_to_group( { project_id => $project->id, date => $target->date }, $target->position );
+        $moved_item->update(
+            {
+                maybe
+                  name => $new_name,
+                date     => $target->date,
+                position => $direction eq "over" ? $target->position : $target->position + 1,
+            }
+        );
     }
 
     $moved_item = $moved_item->for_meals_dishes_editor;
