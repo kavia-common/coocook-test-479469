@@ -45,6 +45,14 @@ __PACKAGE__->has_many(
     }
 );
 
+__PACKAGE__->has_many(          # includes this meal itself
+    meals_on_same_date => 'Coocook::Schema::Result::Meal',
+    {
+        'foreign.date'       => 'self.date',
+        'foreign.project_id' => 'self.project_id',
+    },
+);
+
 __PACKAGE__->meta->make_immutable;
 
 sub deletable ($self) {

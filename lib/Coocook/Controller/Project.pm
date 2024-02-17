@@ -270,7 +270,7 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
     elsif ($source_path->{item_type} eq 'meal'
         && $target_path->{item_type} eq 'meal' )
     {
-        if ( $moved->name eq $target->name ) {
+        if ( $target->meals_on_same_date->search( { name => $moved_item->name } )->results_exist ) {
             $c->stash->{json_data} = {
                 error => {
                     message => 'Multiple meals with the same name and date are not allowed.',
