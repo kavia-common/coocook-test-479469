@@ -236,6 +236,7 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
     my $source_path = $c->req->body_data->{source_path};
     my $target_path = $c->req->body_data->{target_path};
     my $direction   = $c->req->body_data->{direction};
+    my $new_name    = $c->req->body_data->{new_name};
 
     my $plan = $c->model('Plan');
 
@@ -246,6 +247,8 @@ sub move_meal_or_dish_ajax : POST Chained('submenu') PathPart('move_meal_dish') 
     my $target = $plan->resolve_meal_dish_path( $project, $target_path );
     return $c->stash->{json_data} = { error => { message => 'Invalid target_path' } }
       unless ( defined $target );
+
+    $moved_item->set_column( name => $new_name ) if ( defined $new_name );
 
     if (   $source_path->{item_type} eq 'dish'
         && $target_path->{item_type} eq 'dish' )
