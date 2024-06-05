@@ -172,7 +172,14 @@ sub begin : Private {
 sub auto : Private {
     my ( $self, $c ) = @_;
 
-    $c->stash( user => $c->user );
+    $c->stash(
+        user      => $c->user,
+        language  => 'de',
+        languages => [
+            { code => 'de', change_language_url => $c->uri_for( '/', { language => 'de' } ) },
+            { code => 'en', change_language_url => $c->uri_for( '/', { language => 'en' } ) },
+        ],
+    );
 
     return 1;    # important
 }

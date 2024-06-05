@@ -43,6 +43,9 @@
 </head>
 
 <body>
+
+[% language %]
+[% FOR lang IN languages %]<a href="[% lang.change_language_url %]">[% lang.code %]</a>[% END %]
     <header class="sticky-top">
         <nav>
             <div class="navbar navbar-expand-xl navbar-dark bg-dark py-0">
