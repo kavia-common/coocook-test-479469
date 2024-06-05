@@ -174,10 +174,10 @@ sub auto : Private {
 
     $c->stash(
         user      => $c->user,
-        language  => 'de',
+        language  => 'English',
         languages => [
-            { code => 'de', change_language_url => $c->uri_for( '/', { language => 'de' } ) },
-            { code => 'en', change_language_url => $c->uri_for( '/', { language => 'en' } ) },
+            { code => 'de', change_language_url => $c->uri_for( '/', { language => 'de' } ), native_name => 'Deutsch', name => 'German' },
+            { code => 'en', change_language_url => $c->uri_for( '/', { language => 'en' } ), native_name => 'English', name => 'English' },
         ],
     );
 

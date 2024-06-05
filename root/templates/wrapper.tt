@@ -44,8 +44,6 @@
 
 <body>
 
-[% language %]
-[% FOR lang IN languages %]<a href="[% lang.change_language_url %]">[% lang.code %]</a>[% END %]
     <header class="sticky-top">
         <nav>
             <div class="navbar navbar-expand-xl navbar-dark bg-dark py-0">
@@ -84,7 +82,7 @@
                                     <div class="d-block d-md-none">
                                         <hr class="border border-secondary">
                                     [% IF project %]
-                                        <h3 class="text-light">Project [% project.name %]</h3>
+                                        <h4 class="nav-link">Project [% project.name %]</h4>
                                     [% END %]
                                         <ul class="d-flex flex-column gap-2 p-0 m-0">
                                             [% FOR item IN submenu_items;
@@ -97,6 +95,15 @@
                                         </ul>
                                     </div>
                                 [% END %]
+                                <div class="d-block d-xl-none">
+                                    <hr class="border border-secondary">
+                                    <h4 class="nav-link">Language</h4>
+                                    <ul class="d-flex flex-column gap-2 p-0 m-0">
+                                    [% FOR lang IN languages %]
+                                        <li class="nav-item"><a class="nav-link" href="[% lang.change_language_url %]">[% lang.name %] <span class="text-secondary">[% lang.native_name %]</span></a></li>
+                                    [% END %]
+                                    </ul>
+                                </div>
                                 [% IF user %]
                                     <div class="d-block d-xl-none">
                                         <hr class="border border-secondary">
@@ -110,18 +117,28 @@
                                         </ul>
                                     </div>
                                 [% END %]
-                                [% IF login_url %]
-                                    <hr class="d-xl-none border border-secondary">
-                                    <li class="nav-item d-none d-xl-flex"><a class="btn btn-sm nav-link dark-link" href="[% login_url %]">Sign in</a></li>
-                                    <li class="nav-item d-block d-xl-none"><a class="nav-link" href="[% login_url %]">Sign in</a></li>
-                                [% END %]
-                                [% IF register_url %]
-                                    <li class="nav-item d-none d-xl-flex"><a class="btn btn-outline-light btn-sm" href="[% register_url %]">Sign up</a></li>
-                                    <li class="nav-item d-block d-xl-none"><a class="nav-link" href="[% register_url %]">Sign up</a></li>
-                                [% END %]
                             </ul>
+                            <div class="nav-item dropdown d-none d-xl-flex">
+                                <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDarkDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="material-icons">translate</i> [% language %]
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink">
+                                    [% FOR lang IN languages %]
+                                        <li><a class="dropdown-item" href="[% lang.change_language_url %]">[% lang.name %] <span class="text-secondary">[% lang.native_name %]</span></a></li>
+                                    [% END %]
+                                </ul>
+                            </div>
+                            [% IF login_url %]
+                                <hr class="d-xl-none border border-secondary">
+                                <a class="nav-item d-none d-xl-flex btn btn-sm nav-link dark-link" href="[% login_url %]">Sign in</a>
+                                <a class="nav-item d-block d-xl-none nav-link" href="[% login_url %]">Sign in</a>
+                            [% END %]
+                            [% IF register_url %]
+                                <a class="nav-item d-none d-xl-flex btn btn-outline-light btn-sm" href="[% register_url %]">Sign up</a>
+                                <a class="nav-item d-block d-xl-none nav-link" href="[% register_url %]">Sign up</a>
+                            [% END %]
                             [% IF user %]
-                                <div class="dropdown d-none d-xl-block">
+                                <div class="nav-item dropdown d-none d-xl-flex">
                                     <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDarkDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="material-icons">person</i> [% user.display_name | html %]
                                     </a>
