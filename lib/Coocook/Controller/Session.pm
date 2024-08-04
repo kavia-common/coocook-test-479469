@@ -75,6 +75,8 @@ sub post_login : POST Chained('/base') PathPart('login') Args(0) Public {
 sub logout : POST Chained('/base') Args(0) RequiresCapability('logout') {
     my ( $self, $c ) = @_;
 
+    $c->session->{real_username} and $c->detach('stop_impersonation');
+
     $c->logout();
 
     delete $c->session->{username};    # if user wants to store username, it's in persistent cookie
