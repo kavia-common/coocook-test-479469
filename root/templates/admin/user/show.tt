@@ -5,7 +5,14 @@
 <p>Username: [% user_object.name %]</p>
 
 <form method="post" name="impersonate" action="[% impersonate_url || '' %]">
-    <input type="submit" value="Impersonate (log in as)" [% 'disabled' UNLESS impersonate_url %] [% IF NOT impersonate_url AND user.id == user_object.id %]title="This is your own user account"[% END %]>
+    <input type="submit" value="Impersonate (log in as)" [% 'disabled' UNLESS impersonate_url %] [% IF NOT impersonate_url %]title="[%
+        IF real_user;
+            "You are already impersonating";
+        ELSIF user.id == user_object.id;
+            "This is your own user account";
+        ELSE;
+            THROW "unknown reason for no impersonate_url!";
+        END %]"[% END %]>
 </form>
 
 <p>Status: [% status %]</p>

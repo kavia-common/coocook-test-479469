@@ -333,7 +333,8 @@ my @rules = (
     {
         needs_input => [ 'user', 'user_object' ],
         rule        => sub {
-            my ( $user, $user_object ) = @$_{ 'user', 'user_object' };
+            my ( $real_user, $user, $user_object ) = @$_{ 'real_user', 'user', 'user_object' };
+            $real_user and return;    # is (already) impersonating
             $user->has_any_role('site_owner') or return;
             $user->id != $user_object->id     or return;
             return 1;
@@ -343,7 +344,8 @@ my @rules = (
     {
         needs_input => [ 'user', 'user_object' ],
         rule        => sub {
-            my ( $user, $user_object ) = @$_{ 'user', 'user_object' };
+            my ( $real_user, $user, $user_object ) = @$_{ 'real_user', 'user', 'user_object' };
+            $real_user and return;    # is impersonating
             $user->has_any_role('site_owner')         or return;
             $user_object->status_code eq 'unverified' or return;
             return 1;

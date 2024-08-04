@@ -127,7 +127,7 @@ sub has_capability ( $c, $capability, $input = undef ) {
 
     $input //= {};
 
-    for my $key ( 'project', 'user', $authz->capability_needs_input($capability) ) {
+    for my $key ( 'project', 'real_user', 'user', $authz->capability_needs_input($capability) ) {
         $input->{$key} //= $c->stash->{$key};
     }
 

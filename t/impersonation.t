@@ -3,7 +3,7 @@ use Test2::V0;
 use lib 't/lib';
 use Test::Coocook;
 
-plan(5);
+plan(6);
 
 my $t = Test::Coocook->new();
 
@@ -36,6 +36,22 @@ subtest "start and stop impersonation" => sub {
 
     $t->follow_link_ok( { text => 'Profile' } );
     $t->base_like(qr{/user/john_doe$});
+};
+
+subtest "no 2nd-level impersonation" => sub {
+    my @texts = ( 'disabled', 'You are already impersonating' );
+
+    $t->get_ok('/admin/user/other_admin');
+    $t->content_lacks($_) for @texts;
+    $t->submit_form_ok( { form_name => 'impersonate' }, 'click "impersonate"' );
+    $t->text_contains("John Doe, you are currently impersonating Other Admin (other_admin)");
+
+    for my $user (qw( john_doe other other_admin )) {
+        $t->get_ok( '/admin/user/' . $user );
+        $t->content_contains($_) for @texts;
+    }
+
+    $t->submit_form( form_name => 'stop-impersonation' );
 };
 
 subtest "impersonation fails without 'site_admin' role" => sub {

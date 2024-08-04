@@ -4,15 +4,17 @@
 
 INSERT INTO "users"
 (id,       name,    name_fc, password_hash, display_name,                   admin_comment,               email_fc,    email_verified) VALUES
-( 1, 'john_doe', 'john_doe',   'SEE BELOW',   'John Doe',       'test user from test SQL', 'john.doe@example.com', CURRENT_TIMESTAMP),
-( 2,    'other',    'other',    'NONE SET', 'Other User', 'other test user from test SQL',    'other@example.com', CURRENT_TIMESTAMP);
+( 1, 'john_doe',    'john_doe',    'SEE BELOW', 'John Doe',    'test user from test SQL',           'john.doe@example.com', CURRENT_TIMESTAMP),
+( 2, 'other',       'other',       'NONE SET',  'Other User',  'other test user from test SQL',        'other@example.com', CURRENT_TIMESTAMP),
+( 3, 'other_admin', 'other_admin', 'NONE SET2', 'Other Admin', 'other admin user from test SQL', 'other_admin@example.com', CURRENT_TIMESTAMP);
 
 -- password: P@ssw0rd
 UPDATE "users" SET password_hash = '$argon2i$v=19$m=32768,t=3,p=1$Gwe2aqtW9TbCpSosuN0O6Q$ISAlqvQF0LJNjj1KMgkBcw' WHERE id = 1;
 
 INSERT INTO "roles_users"
 (        role, user_id) VALUES
-('site_owner',       1);
+('site_owner',       1),
+('site_owner',       3);
 
 INSERT INTO "organizations"
 (id,       name,    name_fc, display_name, owner_id, description_md) VALUES
