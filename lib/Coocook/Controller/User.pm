@@ -74,7 +74,7 @@ sub register : GET HEAD Chained('/base') Args(0) Public {
 
     if ( not $c->model('DB::User')->results_exist ) {
         $c->messages->info( "There are currently no users registered at this Coocook installation."
-              . " The first user you register will be site admin!" );
+              . " The first user you register will be site owner!" );
 
         $c->stash->{robots}->index(0);
     }

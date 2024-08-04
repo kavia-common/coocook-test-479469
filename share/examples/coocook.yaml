@@ -12,7 +12,7 @@ Model::DB:
   connect_info:
     dsn: development
 
-# by default only 1 user might register and becomes site admin
+# by default only 1 user might register and becomes site owner
 enable_user_registration: true
 
 # comply to German law

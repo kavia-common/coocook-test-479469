@@ -74,7 +74,7 @@ subtest "no 2nd-level impersonation" => sub {
     $t->submit_form( form_name => 'stop-impersonation' );
 };
 
-subtest "impersonation fails without 'site_admin' role" => sub {
+subtest "impersonation fails without 'site_owner' role" => sub {
     $t->get_ok('/admin/user/other');
     $t->schema->resultset('User')->find( { name => 'john_doe' } )->roles_users->delete();
     ok $t->submit_form( form_name => 'impersonate' ), 'click "impersonate"';

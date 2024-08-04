@@ -105,7 +105,7 @@ sub import : GET HEAD Chained('base') PathPart('import') Args(0)
     $recipe->project->{url} =
       $c->uri_for_action( '/project/show', [ $recipe->project->id, $recipe->project->url_name ] );
 
-    # TODO should site admins see a list of all projects??
+    # TODO should site owners see a list of all projects??
     my $projects = $c->user->projects_users->search(
         {
             role => { -in => [qw< editor admin owner >] },

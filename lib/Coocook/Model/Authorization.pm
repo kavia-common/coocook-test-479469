@@ -101,7 +101,7 @@ my @rules = (
                 $membership->role eq 'admin'    # can be transferred only to admin
                   and (
                     $user->has_any_organization_role( $organization, 'owner' )    # allow transfer by current owner
-                    or $user->has_any_role('site_owner')                          # allow transfer by site admin
+                    or $user->has_any_role('site_owner')                          # allow transfer by site owner
                   )
             );
         },
@@ -285,7 +285,7 @@ my @rules = (
             # allow transfer by current owner
             return 1 if $user->has_any_project_role( $project, 'owner' );
 
-            # allow transfer by site admin
+            # allow transfer by site owner
             return 1 if $user->has_any_role('site_owner');
 
             return;

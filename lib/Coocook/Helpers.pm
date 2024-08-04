@@ -323,7 +323,7 @@ sub redirect_uri_for_action {
 
 Returns boolean value if new users are allowed to register. That is
 defined by config value C<enable_user_registration> and always true
-until the first user (site admin) is registered.
+until the first user (site owner) is registered.
 
 =cut
 

@@ -10,7 +10,7 @@ Email address: [% email_anonymized %]
 
 User page: [% user_url %]
 
-User page for site admins: [% user_admin_url %]
+User page for site owners: [% user_admin_url %]
 
 This is just a notification. Everything is probably fine.
 
