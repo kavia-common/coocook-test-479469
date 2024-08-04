@@ -3,13 +3,23 @@ use Test2::V0;
 use lib 't/lib';
 use Test::Coocook;
 
-plan(4);
+plan(5);
 
 my $t = Test::Coocook->new();
 
 # setup
 $t->get_ok('/login');
 $t->login_ok( 'john_doe', 'P@ssw0rd' );
+
+subtest "viewing your own account" => sub {
+    my @texts = ( 'disabled', 'This is your own user account' );
+
+    $t->get_ok('/admin/user/john_doe');
+    $t->content_contains($_) for @texts;
+
+    $t->get_ok('/admin/user/other');
+    $t->content_lacks($_) for @texts;
+};
 
 subtest "start and stop impersonation" => sub {
     $t->get_ok('/admin/user/other');

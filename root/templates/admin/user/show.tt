@@ -5,7 +5,7 @@
 <p>Username: [% user_object.name %]</p>
 
 <form method="post" name="impersonate" action="[% impersonate_url || '' %]">
-    <input type="submit" value="Impersonate (log in as)" [% 'disabled' UNLESS impersonate_url %]>
+    <input type="submit" value="Impersonate (log in as)" [% 'disabled' UNLESS impersonate_url %] [% IF NOT impersonate_url AND user.id == user_object.id %]title="This is your own user account"[% END %]>
 </form>
 
 <p>Status: [% status %]</p>
