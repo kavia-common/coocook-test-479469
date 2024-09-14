@@ -58,11 +58,15 @@ IF project.archived;
 <h2 class="display-3">[% project.name | html %]</h2>
 
 <div class="my-3 d-flex gap-1 no-print">
+    <a href="[% project_urls.edit %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Edit project">edit</a>
     [% button( {
         icon => 'print',
         tooltip => { content => 'Print' },
         attrs => { onclick => 'print()' },
     } ) %]
+    <a href="[% shop_sections_url %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Shop sections">list</a>
+    <a href="[% permissions_url %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Project permissions">manage_accounts</a>
+    <a href="[% settings_url %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Project settings">settings</a>
 </div>
 
 <div class="mb-3">

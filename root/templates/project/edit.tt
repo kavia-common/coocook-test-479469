@@ -4,6 +4,8 @@ css_push_template_path();
 js.push('/lib/coocook-web-components/dist/meals-dishes-editor/meals-dishes-editor.es.js');
 %]
 
+<a href="[% project_urls.project %]" class="btn btn-outline-primary my-3 material-icons" title="Show">edit_off</a>
+
 <div class="meals-dishes-editor" data-meals-dishes-editor-json-id="meals_dishes_editor_data"></div>
 
 [% WRAPPER includes/infobox.tt %]

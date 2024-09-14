@@ -113,21 +113,7 @@ sub base : Chained('/base') PathPart('project') CaptureArgs(2) {
     }
 }
 
-sub submenu : Chained('base') PathPart('') CaptureArgs(0) {
-    my ( $self, $c ) = @_;
-
-    $c->stash(
-        submenu_items => [
-            { text => "Show project",   action => 'project/show' },
-            { text => "Meals & Dishes", action => 'project/edit' },
-            { text => "Permissions",    action => 'permission/index' },
-            { text => "Shop sections",  action => 'shop_section/index' },
-            { text => "Settings",       action => 'project/settings' },
-        ],
-    );
-}
-
-sub show : GET HEAD Chained('submenu') PathPart('') Args(0) RequiresCapability('view_project') {
+sub show : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('view_project') {
     my ( $self, $c ) = @_;
 
     my $days = $c->model('Plan')->project( $c->project );
@@ -144,13 +130,17 @@ sub show : GET HEAD Chained('submenu') PathPart('') Args(0) RequiresCapability('
     }
 
     $c->stash(
+        permissions_url   => $c->project_uri('/permission/index'),
+        settings_url      => $c->project_uri( $self->action_for('settings') ),
+        shop_sections_url => $c->project_uri('/shop_section/index'),
+
         can_edit      => !!$c->has_capability('edit_project'),
         can_unarchive => !!$c->has_capability('unarchive_project'),
         days          => $days,
     );
 }
 
-sub edit : GET HEAD Chained('submenu') PathPart('edit') Args(0) RequiresCapability('edit_project') {
+sub edit : GET HEAD Chained('base') PathPart('edit') Args(0) RequiresCapability('edit_project') {
     my ( $self, $c ) = @_;
 
     my $default_date = DateTime->today;
@@ -195,7 +185,7 @@ sub edit : GET HEAD Chained('submenu') PathPart('edit') Args(0) RequiresCapabili
     );
 }
 
-sub settings : GET HEAD Chained('submenu') PathPart('settings') Args(0)
+sub settings : GET HEAD Chained('base') PathPart('settings') Args(0)
   RequiresCapability('view_project_settings') {
     my ( $self, $c ) = @_;
 
