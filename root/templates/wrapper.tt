@@ -59,23 +59,8 @@
                         <div class="offcanvas-body justify-content-end">
                             <ul class="d-flex flex-column flex-xl-row gap-2 p-0 m-0" id="project_nav">
                                 <li class="nav-item d-block d-xl-none"><a class="nav-link" href="[% homepage_url %]">Home</a></li>
-                                [% IF project_urls %]
-                                    <li class="nav-item"><a class="nav-link" href="[% project_urls.project %]">Project</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="[% project_urls.recipes %]">Recipes</a><span class="badge rounded-pill bg-primary text-light">[% inventory.recipes %]</span></li>
-                                    <li class="nav-item"><a class="nav-link" href="[% project_urls.articles %]">Articles</a><span class="badge rounded-pill bg-primary text-light">[% inventory.articles %]</span></li>
-                                    <li class="nav-item"><a class="nav-link" href="[% project_urls.tags %]">Tags</a><span class="badge rounded-pill bg-primary text-light">[% inventory.tags %]</span></li>
-                                    <li class="nav-item"><a class="nav-link" href="[% project_urls.purchase_lists %]">Purchase Lists</a><span class="badge rounded-pill bg-primary text-light">[% inventory.purchase_lists %]</span></li>
-                                    <li class="nav-item"><a class="nav-link" href="[% project_urls.units %]">Units</a><span class="badge rounded-pill bg-primary text-light">[% inventory.units %]</span></li>
-                                    [% IF user %]
-                                        <li class="nav-item">
-                                        [% IF project_urls.import %]
-                                            <a class="nav-link" href="[% project_urls.import %]">Import</a>
-                                        [% ELSE %]
-                                            <span class="nav-link disabled-import" data-bs-placement="bottom" data-bs-toggle="tooltip" data-bs-title="Nothing can be imported because there already is data in all categories">Import</span>
-                                        [% END %]
-                                        </li>
-                                    [% END %]
-                                [% END %]
+                                <li class="nav-item"><a class="nav-link" href="[% recipes_url %]">Recipes</a></li>
+                                <li class="nav-item"><a class="nav-link" href="[% projects_url %]">Projects</a></li>
 
                                 [% IF submenu_items.size > 0 %]
                                     <div class="d-block d-md-none">
@@ -141,6 +126,25 @@
             <div class="bg-primary d-none d-md-block" id="submenu_nav">
                 <div class="navbar-nav d-flex flex-row justify-content-between align-items-center container-md px-2">
                     <ul class="d-flex p-0 m-0">
+
+                        [% IF project_urls %]
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.project %]">[% display_project(project) %]</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.recipes %]">Recipes</a><span class="badge rounded-pill bg-light text-dark">[% inventory.recipes %]</span></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.articles %]">Articles</a><span class="badge rounded-pill bg-light text-dark">[% inventory.articles %]</span></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.tags %]">Tags</a><span class="badge rounded-pill bg-light text-dark">[% inventory.tags %]</span></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.purchase_lists %]">Purchase Lists</a><span class="badge rounded-pill bg-light text-dark">[% inventory.purchase_lists %]</span></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.units %]">Units</a><span class="badge rounded-pill bg-light text-dark">[% inventory.units %]</span></li>
+                            [% IF user %]
+                                <li class="nav-item">
+                                [% IF project_urls.import %]
+                                    <a class="nav-link text-dark px-2" href="[% project_urls.import %]">Import</a>
+                                [% ELSE %]
+                                    <span class="px-2 disabled-import" data-bs-placement="bottom" data-bs-toggle="tooltip" data-bs-title="Nothing can be imported because there already is data in all categories">Import</span>
+                                [% END %]
+                                </li>
+                            [% END %]
+                        [% END %]
+
                         [% FOR item IN submenu_items;
                             IF item.url %]
                             <li class="nav-item"><a class="nav-link text-dark px-2" href="[% item.url %]">[% item.text %]</a></li>
@@ -149,15 +153,6 @@
                             [% END;
                         END %]
                     </ul>
-                    <div>
-                        [% IF project %]
-                        <a href="[% project_urls.project %]" class="text-dark nav-link px-2 fw-bold">
-                            [% display_project(project) %]
-                        </a>
-                        [% ELSIF user AND NOT submenu_items.size %]
-                        <p class="text-dark my-2">Please create or choose a project now.</p>
-                        [% END %]
-                    </div>
                 </div>
             </div>
         </nav>
@@ -197,14 +192,6 @@
     <footer class="bg-dark text-white">
         <div class="container-md">
             <div class="row text-center text-md-start">
-                <div class="col-md">
-                    <h3><span class="tiny">Browse</span></h3>
-                    <ul class="list-unstyled small">
-                        <li><a class="dark-link" href="[% recipes_url %]">Recipes</a></li>
-                        <li><a class="dark-link" href="[% projects_url %]">Projects</a></li>
-                    </ul>
-                </div>
-
                 <div class="col-md">
                     <h3><span class="tiny">Get Help</span></h3>
                     <ul class="list-unstyled small">
