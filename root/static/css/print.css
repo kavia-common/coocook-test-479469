@@ -1,7 +1,8 @@
 @media print {
     /* hide browser navigation elements */
     header,
-    footer {
+    footer,
+    .tooltip {
         display: none;
     }
 

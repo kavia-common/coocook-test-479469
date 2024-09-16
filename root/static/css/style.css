@@ -17,7 +17,19 @@ textarea {
     resize: vertical;
 }
 
-.btn-sm.btn-quad {
+.btn-quad {
+    aspect-ratio: 1;
+}
+
+.btn-no-quad {
+    aspect-ratio: unset;
+}
+
+.btn.btn-quad {
+    padding: 0.375em;
+}
+
+.btn.btn-sm.btn-quad {
     padding: 0.25rem;
 }
 
