@@ -232,6 +232,40 @@ sub project_uri {
     );
 }
 
+=head2 $c->project_uri_if_permitted($action, @arguments, \%query_params?)
+
+Return URI for project-specific Catalyst action with the current project's C<id> and C<url_name>
+plus any number of C<@arguments> and possibly C<\%query_params> if the current session has enough
+capabilities to perform C<$action>.
+
+    my $uri = $c->project_uri_if_permitted( '/purchase_list/update', $purchase_list->id, { key => 'value' } );
+    # http://localhost/project/MyProject/purchase_list/42?key=value or undef if not enough capabilities
+
+    my $uri = $c->project_uri( $self->action_for('update'), $purchase_list->id, { key => 'value' } );
+    # the same
+
+=cut
+
+sub project_uri_if_permitted {
+    my $c      = shift;
+    my $action = shift;
+
+    my $project = $c->stash->{project}
+      or croak "Missing 'project' in stash";
+
+    my $fragment = ref $_[-1] eq 'SCALAR' ? pop @_ : undef;
+
+    # if last argument is hashref that's the \%query_values argument
+    my $query = ref $_[-1] eq 'HASH' ? pop @_ : undef;
+
+    return $c->uri_for_action_if_permitted(
+        $action,
+        [ $project->id, $project->url_name, @_ ],
+        $query    || (),
+        $fragment || ()
+    );
+}
+
 sub project ($c) { $c->stash->{project} }
 
 =head2 $c->redirect_canonical_case( $args_index, $canonical_value )
