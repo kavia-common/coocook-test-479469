@@ -9,23 +9,47 @@ js.push('/lib/coocook-web-components/dist/autocomplete/autocomplete.es.js');
 js_push_template_path();
 %]
 
-<button class="btn btn-primary my-3 material-icons" onclick="print()" title="Print">print</button>
-[% IF purchase_lists.size > 1 %]
-<button id="move-btn" class="btn btn-primary my-3 d-none" title="Move selected items/ingredients to different purchase list"  data-bs-toggle="modal" data-bs-target="#move-items">
-    <i class="material-icons">drive_file_move</i>&thinsp;Move items/ingredients to other purchase list
-</button>
-<button id="move-btn-disabled" class="btn btn-primary my-3 tt-disabled-btn" title="No items/ingredients selected to move" disabled>
-    <i class="material-icons">drive_file_move</i>&thinsp;Move items/ingredients to other purchase list
-</button>
-[% END %]
-<button id="assign-btn" class="btn btn-primary my-3 d-none" title="Assign selected articles to a shop section"  data-bs-toggle="modal" data-bs-target="#assign-articles">
-    <i class="material-icons">move_to_inbox</i>&thinsp;Assign articles to shop section
-</button>
-<button id="assign-btn-disabled" class="btn btn-primary my-3 tt-disabled-btn" title="No articles selected to assign" disabled>
-    <i class="material-icons">move_to_inbox</i>&thinsp;Assign articles to shop section
-</button>
+<div class="my-3 d-flex gap-1">
+    [% tooltip_button( {
+        icon => 'print',
+        tooltip => { content => 'Print' },
+        attrs => { onclick => 'print()' },
+    } );
 
-<div id="list-container" class="editable">
+    IF purchase_lists.size > 1;
+        tooltip_button( {
+            disabled => 1,
+            icon => 'drive_file_move',
+            text => 'Move items/ingredients to other purchase list',
+            tooltip => {
+                content => 'Move selected items/ingredients to different purchase list',
+                disabled_content => 'No items/ingredients selected to move',
+            },
+            attrs => {
+                id => 'move-btn',
+                'data-bs-toggle' => 'modal',
+                'data-bs-target' => '#move-items',
+            },
+        } );
+    END;
+
+    tooltip_button( {
+            disabled => 1,
+            icon => 'move_to_inbox',
+            text => 'Assign articles to shop section',
+            tooltip => {
+                content => 'Assign selected articles to a shop section',
+                disabled_content => 'No articles selected to assign',
+            },
+            attrs => {
+                id => 'assign-btn',
+                'data-bs-toggle' => 'modal',
+                'data-bs-target' => '#assign-articles',
+            },
+        } ) %]
+</div>
+
+<div id="list-container" class="[% 'editable' IF can_edit %]">
 [% INCLUDE purchase_list/_edit_table.tt %]
 </div>
 

@@ -91,6 +91,14 @@ sub edit : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('vie
         $dish->{url} = $c->project_uri( '/dish/edit', $dish->{id} );
     }
 
+    $c->stash( can_edit => !!$c->has_capability('edit_project') );
+    $c->json_stash(
+        list_permissions => {
+            can_edit    => !!$c->has_capability('edit_project'),
+            is_archived => !!$c->project->archived,
+        },
+    );
+
     $c->has_capability('edit_project')
       or return;
 

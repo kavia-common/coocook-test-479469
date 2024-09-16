@@ -170,3 +170,33 @@ function getJsonData(id) {
         return undefined;
     }
 }
+
+function getBtn(selector, enabledMsg, disabledMsg) {
+    const btn = document.querySelector(selector);
+
+    if (btn === null) {
+        return null;
+    }
+
+    const tt = btn.parentElement;
+
+    const changeTooltip = (msg) => {
+        const bsTt = bootstrap.Tooltip.getInstance(tt);
+        bsTt.dispose();
+        tt.dataset.bsTitle = msg;
+        bootstrap.Tooltip.getOrCreateInstance(tt);
+    };
+
+    return {
+        elem: btn,
+        disable: (msg = disabledMsg) => {
+            btn.disabled = true;
+            changeTooltip(msg);
+        },
+        enable: (msg = enabledMsg) => {
+            btn.disabled = false;
+            changeTooltip(msg);
+        },
+        changeTooltip,
+    };
+}

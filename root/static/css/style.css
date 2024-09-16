@@ -390,11 +390,6 @@ cc-autocomplete {
     border-width: 0;
 }
 
-.tt-disabled-btn {
-    pointer-events: auto !important;
-    cursor: default;
-}
-
 .purchase-list-table .selected {
     --bs-table-accent-bg: var(--bs-table-striped-bg);
     color: var(--bs-table-striped-color);

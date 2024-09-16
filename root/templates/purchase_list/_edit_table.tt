@@ -48,7 +48,17 @@
                                 <input id="total" class="form-control" type="number" min="0" step="any" name="total" list="values-[% loop.count %]" value="[% item.total %]">
                                 <span class="input-group-text">[% display_unit( item.unit, {html=>1} ) %]</span>
                             </div>
-                            <button class="btn btn-outline-primary ms-1 material-icons pl-form" type="submit" title="Update amount">done</button>
+                            [% tooltip_button( {
+                                variant => 'outline-primary',
+                                icon => 'done',
+                                tooltip => {
+                                    content => 'Update amount',
+                                },
+                                attrs => {
+                                    type => 'submit',
+                                },
+                                button_classes => 'ms-1 pl-form',
+                            } ) %]
                         </form>
                     [% ELSE;
                         IF    item.offset < 0; '&CircleMinus;';
@@ -58,10 +68,20 @@
                     END;
 
                     IF item.convertible_into.size %]
-                        <div class="d-flex flex-wrap justify-content-end border border-secondary rounded my-1 w-100 pl-form" style="cursor: default;" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Click on one of the units, to convert the displayed value to this unit">
+                        <div class="d-flex flex-wrap justify-content-end border border-secondary rounded my-1 w-100 gap-1 p-1 pl-form" style="cursor: default;" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Click on one of the units, to convert the displayed value to this unit">
                         [% FOREACH unit IN item.convertible_into %]
                             <form method="post" action="[% unit.convert_url %]">
-                                <button class="btn btn-outline-secondary btn-sm m-1" type="submit">[% display_value_unit(unit.total, unit, {html=>1}) %]</button>
+                                [% tooltip_button( {
+                                    variant => 'outline-secondary',
+                                    text => display_value_unit(unit.total, unit, {html=>1}),
+                                    tooltip => {
+                                        content => 'Convert to ' _ display_value_unit(unit.total, unit, {print=>1}),
+                                    },
+                                    attrs => {
+                                        type => 'submit',
+                                    },
+                                    button_classes => 'btn-sm',
+                                } ) %]
                             </form>
                         [% END %]
                         </div>
@@ -125,7 +145,18 @@
                     <td class="text-center">
                         [% IF item.update_offset_url %]
                         <form name="remove-offset" method="post" action="[% item.update_offset_url %]" class="action-btn">
-                            <button type="submit" class="btn btn-outline-danger btn-sm btn-quad mb-1 material-icons" title="Reset rounding" name="offset" value="0">undo</button>
+                            [% tooltip_button( {
+                                variant => 'outline-danger',
+                                icon => 'undo',
+                                tooltip => {
+                                    content => 'Reset rounding',
+                                },
+                                attrs => {
+                                    type  => 'submit',
+                                    name  => 'offset',
+                                    value => '0',
+                                },
+                            } ) %]
                         </form>
                         [% END %]
                     </td>

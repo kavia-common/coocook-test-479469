@@ -1,14 +1,20 @@
 // Purchase list moving constants
-const moveBtn = document.getElementById("move-btn");
-const moveBtnDisabled = document.getElementById("move-btn-disabled");
+const moveBtn = getBtn(
+    "#move-btn",
+    "Move selected items/ingredients to different purchase list",
+    "No items/ingredients selected to move"
+);
 const moveItemsForm = document.getElementById("move-items-form");
 const moveModal = document.getElementById("move-items");
 const selectPl = document.getElementById("move-items-target");
 const currentPurchaseListId = parseInt(location.pathname.split("/").pop());
 
 // Shop section moving constants
-const assignBtn = document.getElementById("assign-btn");
-const assignBtnDisabled = document.getElementById("assign-btn-disabled");
+const assignBtn = getBtn(
+    "#assign-btn",
+    "Assign selected articles to a shop section",
+    "No articles selected to assign"
+);
 const assignArticlesForm = document.getElementById("assign-articles-form");
 const assignModal = document.getElementById("assign-articles");
 const selectShopSection = document.getElementById("assign-articles-target");
@@ -21,12 +27,182 @@ const articleSelectList = document.getElementById("article-select-list");
 const messages = document.getElementById("messages");
 
 const purchaseLists = getJsonData("purchase_lists");
-const singleList = purchaseLists.length === 1;
+const singleList = (purchaseLists || []).length === 1;
 let shopSections = getJsonData("shop_sections");
 let articles = {};
 let preselectedPurchaseList = null;
+const permissions = getJsonData("list_permissions");
 
 let SKIP = false;
+
+(() => {
+    if (permissions.is_archived || !permissions.can_edit) {
+        moveBtn.disable(`Can't move items because ${getDisabledReason()}`);
+        assignBtn.disable(
+            `Can't assign articles because ${getDisabledReason()}`
+        );
+        return;
+    }
+
+    init();
+
+    // Purchase lists
+    buildPurchaseListOptions();
+
+    moveModal.addEventListener("shown.bs.modal", () => selectPl.focus());
+    moveModal.addEventListener("hidden.bs.modal", () => {
+        if (preselectedPurchaseList !== null) {
+            selectPl.value = preselectedPurchaseList;
+            selectPl.setCustomValidity("");
+        } else {
+            selectPl.value = "";
+            selectPl.setCustomValidity("Please select a target purchase list");
+        }
+    });
+
+    moveItemsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const items = document.querySelectorAll(
+            `input[id^="move-item"]:checked`
+        );
+        const ingredients = document.querySelectorAll(
+            `input[id^="move-ingredient"]:checked`
+        );
+        const data = `target_purchase_list=${selectPl.value}${Array.from(items)
+            .map((elem) => `&item=${elem.id.split("-").pop()}`)
+            .join("")}${Array.from(ingredients)
+            .map((elem) => `&ingredient=${elem.id.split("-").pop()}`)
+            .join("")}`;
+        const url =
+            location.pathname +
+            (location.pathname.endsWith("/") ? "" : "/") +
+            "move_items_ingredients";
+        const res = await fetch(url, {
+            method: "post",
+            headers: {
+                Accept: "text/html",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: data,
+        });
+
+        if (!res.ok) {
+            showMessage(
+                "An error occured during moving the selected items/ingredients",
+                "danger"
+            );
+        } else {
+            document.getElementById("list-container").innerHTML =
+                await res.text();
+            showMessage(
+                "Successfully moved the selected items/ingredients",
+                "success"
+            );
+            init();
+        }
+
+        bootstrap.Modal.getInstance(moveModal).hide();
+    });
+
+    // Shop sections
+    initAutocomplete();
+
+    assignModal.addEventListener("shown.bs.modal", () =>
+        selectShopSection.focus()
+    );
+    assignModal.addEventListener("show.bs.modal", () => {
+        const items = document.querySelectorAll(
+            `input[id^="move-item"]:checked`
+        );
+        const selectedArticles = mapArticleAmount(items);
+        const error = [];
+
+        for (const [id, data] of Object.entries(selectedArticles)) {
+            if (articles[id].num !== data.num) {
+                error.push({
+                    name: data.name,
+                    selected: data.num,
+                    total: articles[id].num,
+                });
+            }
+        }
+
+        if (error.length === 0) {
+            articleSelectWarning.classList.add("d-none");
+            articleSelectWarning.classList.remove("d-flex");
+        } else {
+            articleSelectNum.innerText = `article${
+                error.length === 1 ? "" : "s"
+            }`;
+            articleSelectList.innerHTML = error
+                .map(
+                    (elem) =>
+                        `<li class="list-group-item list-group-item-warning">${elem.name} - ${elem.selected} of ${elem.total} items selected</li>`
+                )
+                .join("");
+            articleSelectWarning.classList.remove("d-none");
+            articleSelectWarning.classList.add("d-flex");
+        }
+    });
+    assignModal.addEventListener("hidden.bs.modal", () => {
+        selectShopSection.clear();
+    });
+
+    assignArticlesForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const section = String(
+            new FormData(e.target).get("target-shop-section")
+        ).trim();
+        const numSection = parseInt(section);
+
+        const shopSection = `${
+            !(section === "null" || Number.isInteger(numSection)) ? "new_" : ""
+        }shop_section=${section}`;
+
+        const items = document.querySelectorAll(
+            `input[id^="move-item"]:checked`
+        );
+
+        const data = `${shopSection}${Array.from(items)
+            .map((elem) => `&article=${elem.dataset.articleId}`)
+            .join("")}`;
+        const url =
+            location.pathname +
+            (location.pathname.endsWith("/") ? "" : "/") +
+            "assign_articles_to_shop_section";
+        const res = await fetch(url, {
+            method: "post",
+            headers: {
+                Accept: "text/html",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: data,
+        });
+
+        if (!res.ok) {
+            showMessage(
+                "An error occured during moving the selected articles",
+                "danger"
+            );
+        } else {
+            document.getElementById("list-container").innerHTML =
+                await res.text();
+            showMessage("Successfully moved the selected articles", "success");
+            init();
+            selectShopSection.options = getShopSectionOptions();
+            selectShopSection.clear();
+        }
+
+        bootstrap.Modal.getInstance(assignModal).hide();
+    });
+})();
+
+function getDisabledReason() {
+    return permissions.is_archived
+        ? "the project is archived"
+        : "you don't have enough permissions for this action";
+}
 
 function showMessage(msg, type) {
     const msgElem = document.createElement("div");
@@ -111,12 +287,6 @@ function mapArticleAmount(items) {
 }
 
 function init() {
-    if (shopSections === undefined || purchaseLists === undefined) {
-        if (!singleList) moveBtnDisabled.classList.add("d-none");
-        assignBtnDisabled.classList.add("d-none");
-        return;
-    }
-
     const items = document.querySelectorAll(`input[id^="move-item"]`);
     const ingredients = document.querySelectorAll(
         `input[id^="move-ingredient"]`
@@ -186,25 +356,19 @@ function checkDisabled() {
     }
 
     if (items > 0 && !singleIngredientSelected) {
-        assignBtn?.classList.remove("d-none");
-        assignBtnDisabled?.classList.add("d-none");
+        assignBtn?.enable();
     } else {
-        assignBtn?.classList.add("d-none");
-        assignBtnDisabled?.classList.remove("d-none");
+        assignBtn?.disable();
     }
 
     if (!singleList) {
         if (items > 0 || ingredients.length > 0) {
-            moveBtn?.classList.remove("d-none");
-            moveBtnDisabled?.classList.add("d-none");
+            moveBtn?.enable();
         } else {
-            moveBtn?.classList.add("d-none");
-            moveBtnDisabled?.classList.remove("d-none");
+            moveBtn?.disable();
         }
     }
 }
-
-init();
 
 // Purchase lists
 function buildPurchaseListOptions() {
@@ -244,60 +408,6 @@ function buildPurchaseListOptions() {
     });
 }
 
-buildPurchaseListOptions();
-
-moveModal.addEventListener("shown.bs.modal", () => selectPl.focus());
-moveModal.addEventListener("hidden.bs.modal", () => {
-    if (preselectedPurchaseList !== null) {
-        selectPl.value = preselectedPurchaseList;
-        selectPl.setCustomValidity("");
-    } else {
-        selectPl.value = "";
-        selectPl.setCustomValidity("Please select a target purchase list");
-    }
-});
-
-moveItemsForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const items = document.querySelectorAll(`input[id^="move-item"]:checked`);
-    const ingredients = document.querySelectorAll(
-        `input[id^="move-ingredient"]:checked`
-    );
-    const data = `target_purchase_list=${selectPl.value}${Array.from(items)
-        .map((elem) => `&item=${elem.id.split("-").pop()}`)
-        .join("")}${Array.from(ingredients)
-        .map((elem) => `&ingredient=${elem.id.split("-").pop()}`)
-        .join("")}`;
-    const url =
-        location.pathname +
-        (location.pathname.endsWith("/") ? "" : "/") +
-        "move_items_ingredients";
-    const res = await fetch(url, {
-        method: "post",
-        headers: {
-            Accept: "text/html",
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: data,
-    });
-
-    if (!res.ok) {
-        showMessage(
-            "An error occured during moving the selected items/ingredients",
-            "danger"
-        );
-    } else {
-        document.getElementById("list-container").innerHTML = await res.text();
-        showMessage(
-            "Successfully moved the selected items/ingredients",
-            "success"
-        );
-        init();
-    }
-
-    bootstrap.Modal.getInstance(moveModal).hide();
-});
-
 // Shop sections
 function getShopSectionOptions() {
     return [
@@ -321,86 +431,3 @@ function initAutocomplete() {
         selectShopSection.clear();
     }, 1_000);
 }
-
-initAutocomplete();
-
-assignModal.addEventListener("shown.bs.modal", () => selectShopSection.focus());
-assignModal.addEventListener("show.bs.modal", () => {
-    const items = document.querySelectorAll(`input[id^="move-item"]:checked`);
-    const selectedArticles = mapArticleAmount(items);
-    const error = [];
-
-    for (const [id, data] of Object.entries(selectedArticles)) {
-        if (articles[id].num !== data.num) {
-            error.push({
-                name: data.name,
-                selected: data.num,
-                total: articles[id].num,
-            });
-        }
-    }
-
-    if (error.length === 0) {
-        articleSelectWarning.classList.add("d-none");
-        articleSelectWarning.classList.remove("d-flex");
-    } else {
-        articleSelectNum.innerText = `article${error.length === 1 ? "" : "s"}`;
-        articleSelectList.innerHTML = error
-            .map(
-                (elem) =>
-                    `<li class="list-group-item list-group-item-warning">${elem.name} - ${elem.selected} of ${elem.total} items selected</li>`
-            )
-            .join("");
-        articleSelectWarning.classList.remove("d-none");
-        articleSelectWarning.classList.add("d-flex");
-    }
-});
-assignModal.addEventListener("hidden.bs.modal", () => {
-    selectShopSection.clear();
-});
-
-assignArticlesForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const section = String(
-        new FormData(e.target).get("target-shop-section")
-    ).trim();
-    const numSection = parseInt(section);
-
-    const shopSection = `${
-        !(section === "null" || Number.isInteger(numSection)) ? "new_" : ""
-    }shop_section=${section}`;
-
-    const items = document.querySelectorAll(`input[id^="move-item"]:checked`);
-
-    const data = `${shopSection}${Array.from(items)
-        .map((elem) => `&article=${elem.dataset.articleId}`)
-        .join("")}`;
-    const url =
-        location.pathname +
-        (location.pathname.endsWith("/") ? "" : "/") +
-        "assign_articles_to_shop_section";
-    const res = await fetch(url, {
-        method: "post",
-        headers: {
-            Accept: "text/html",
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: data,
-    });
-
-    if (!res.ok) {
-        showMessage(
-            "An error occured during moving the selected articles",
-            "danger"
-        );
-    } else {
-        document.getElementById("list-container").innerHTML = await res.text();
-        showMessage("Successfully moved the selected articles", "success");
-        init();
-        selectShopSection.options = getShopSectionOptions();
-        selectShopSection.clear();
-    }
-
-    bootstrap.Modal.getInstance(assignModal).hide();
-});
