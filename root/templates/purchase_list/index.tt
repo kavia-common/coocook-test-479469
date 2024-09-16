@@ -5,9 +5,21 @@ js_push_template_path();
 BLOCK new_list %]
 <tr>
     <td colspan="5">
-        <div class="d-grid" data-bs-toggle="tooltip" data-bs-title="create [% purchase_lists.size > 0 ? "another" : "a" %] purchase list">
-            <button class="btn btn-outline-primary material-icons" data-bs-toggle="modal" data-bs-target="#addList">add</button>
-        </div>
+        [% tooltip_button( {
+            variant => 'outline-primary',
+            icon => 'add',
+            disabled => !create_url,
+            tooltip => {
+                content => 'Create ' _ (purchase_lists.size > 0 ? 'another' : 'a') _ ' purchase list',
+                line_through => 1,
+            },
+            attrs => {
+                'data-bs-toggle' => 'modal',
+                'data-bs-target' => '#addList',
+            },
+            container_classes => 'd-grid',
+            button_classes => 'btn-no-quad',
+        } ) %]
     </td>
 </tr>
 [% END %]
@@ -41,50 +53,62 @@ BLOCK new_list %]
             <td>[% purchase_list.ingredients_count %]</td>
             <td>
                 <div class="d-flex justify-content-between action-btn">
-                    <span data-bs-toggle="tooltip" data-bs-title="Rename purchase list">
-                        <button class="btn btn-outline-dark btn-sm btn-quad update-trigger" data-url="[% purchase_list.update_url %]" data-name="[% purchase_list.name | html %]" data-bs-toggle="modal" data-bs-target="#updateList">
-                            <i class="material-icons">edit</i>
-                        </button>
-                    </span>
+                    [% tooltip_button( {
+                        variant => 'outline-dark',
+                        disabled => !purchase_list.update_url,
+                        icon => 'edit',
+                        tooltip => { content => 'Rename purchase list', line_through => 1 },
+                        attrs => {
+                            'data-url' => purchase_list.update_url,
+                            'data-name' => purchase_list.name,
+                            'data-bs-toggle' => 'modal',
+                            'data-bs-target' => '#updateList',
+                        },
+                        button_classes => 'btn-sm update-trigger',
+                    } );
 
-                    [% IF purchase_lists.size > 1;
-                        IF purchase_list.make_default_url %]
+                    IF purchase_lists.size > 1 %]
                     <form action="[% purchase_list.make_default_url %]" method="post">
-                        <button type="submit" class="btn btn-outline-dark btn-sm btn-quad" data-bs-toggle="tooltip" data-bs-title="Make purchase list the default purchase list">
-                            <i class="material-icons">shopping_cart_checkout</i>
-                        </button>
+                        [% tooltip_button( {
+                            variant => 'outline-dark',
+                            disabled => !purchase_list.make_default_url,
+                            icon => 'shopping_cart_checkout',
+                            tooltip => {
+                                content => purchase_list.is_default ? 'Is already the default purchase list' : 'Make purchase list the default purchase list',
+                                line_through => purchase_list.is_default ? 0 : 1,
+                            },
+                            attrs => {
+                                type => 'submit',
+                            },
+                            button_classes => 'btn-sm',
+                        } ) %]
                     </form>
-                        [% ELSE %]
-                    <span data-bs-toggle="tooltip" data-bs-title="Is already the default purchase list">
-                        <button class="btn btn-outline-dark btn-sm btn-quad tt-disabled-btn" disabled>
-                            <i class="material-icons">shopping_cart_checkout</i>
-                        </button>
-                    </span>
-                        [% END;
-                    END;
+                    [% END;
 
-                    IF purchase_list.delete_url;
-                        IF is_in_use %]
-                    <span data-bs-toggle="tooltip" data-bs-title="Delete purchase list">
-                        <button class="btn btn-outline-danger btn-sm btn-quad delete-trigger" data-url="[% purchase_list.delete_url %]" data-name="[% purchase_list.name | html %]" data-count="[% purchase_list.items_count %]"  data-bs-toggle="modal" data-bs-target="#delete-list">
-                            <i class="material-icons">delete_forever</i>
-                        </button>
-                    </span>
-                        [% ELSE %]
-                    <form action="[% purchase_list.delete_url %]" method="post">
-                        <button type="submit" class="btn btn-outline-danger btn-sm btn-quad" title="Delete purchase list">
-                            <i class="material-icons">delete_forever</i>
-                        </button>
-                    </form>
-                        [% END;
+                    button_classes = [ 'btn-sm' ];
+                    button_classes.push('delete-trigger') IF is_in_use;
 
-                    ELSE %]
-                    <span data-bs-toggle="tooltip" data-bs-title="Can’t delete default purchase list">
-                        <button class="btn btn-outline-danger btn-sm btn-quad tt-disabled-btn" disabled>
-                            <i class="material-icons">delete_forever</i>
-                        </button>
-                    </span>
-                    [% END %]
+                    tooltip_button( {
+                        button_classes => button_classes,
+                        variant => 'outline-danger',
+                        disabled => !purchase_list.delete_url || (purchase_lists.size > 1 && purchase_list.is_default),
+                        icon => 'delete_forever',
+                        tooltip => {
+                            content => purchase_lists.size > 1 && purchase_list.is_default ? 'Can’t delete default purchase list' : 'Delete purchase list',
+                            line_through => purchase_lists.size > 1 && purchase_list.is_default ? 0 : 1,
+                        },
+                        attrs => is_in_use ? {
+                            'data-url' => purchase_list.delete_url,
+                            'data-name' => purchase_list.name,
+                            'data-count' => purchase_list.items_count,
+                            'data-bs-toggle' => 'modal',
+                            'data-bs-target' => '#delete-list',
+                        } : {
+                            form => 'delete-list-form-' _ purchase_list.id,
+                            type => 'submit',
+                        },
+                    } ) %]
+                    <form id="delete-list-form-[% purchase_list.id %]" action="[% purchase_list.delete_url %]" method="post"></form>
                 </div>
             </td>
         </tr>

@@ -35,13 +35,15 @@ sub index : GET HEAD Chained('/project/base') PathPart('purchase_lists') Args(0)
     for my $list (@lists) {
         $list->{date} = $lists->parse_date( $list->{date} );
 
-        $list->{edit_url}   = $c->project_uri( $self->action_for('edit'),   $list->{id} );
-        $list->{update_url} = $c->project_uri( $self->action_for('update'), $list->{id} );
+        $list->{edit_url}   = $c->project_uri( $self->action_for('edit'), $list->{id} );
+        $list->{update_url} = $c->project_uri_if_permitted( $self->action_for('update'), $list->{id} );
         $list->{make_default_url} =
-          !$list->{is_default} ? $c->project_uri( $self->action_for('make_default'), $list->{id} ) : undef;
+           !$list->{is_default}
+          ? $c->project_uri_if_permitted( $self->action_for('make_default'), $list->{id} )
+          : undef;
         $list->{delete_url} =
           ( @lists == 1 or !$list->{is_default} )
-          ? $c->project_uri( $self->action_for('delete'), $list->{id} )
+          ? $c->project_uri_if_permitted( $self->action_for('delete'), $list->{id} )
           : undef;
     }
 
@@ -60,7 +62,7 @@ sub index : GET HEAD Chained('/project/base') PathPart('purchase_lists') Args(0)
         default_list   => $default_list,
         min_date       => $today,
         purchase_lists => \@lists,
-        create_url     => $c->project_uri( $self->action_for('create') ),
+        create_url     => $c->project_uri_if_permitted( $self->action_for('create') ),
     );
 }
 
