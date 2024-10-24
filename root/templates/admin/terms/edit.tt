@@ -3,7 +3,7 @@
 <form method="post" action="[% submit_url %]">
     <p>
         Valid from:
-        <input type="date" required min="[% tomorrow.ymd %]" name="valid_from" value="[% terms.valid_from.ymd %]">
+        <input type="date" class="form-control" required min="[% tomorrow.ymd %]" name="valid_from" value="[% terms.valid_from.ymd %]">
     </p>
     <div class="row mb-2">
         <div class="col-sm-6 mb-sm-0 mb-2">
@@ -11,5 +11,12 @@
         </div>
     </div>
 
-    <p><input type="submit" value="[% terms.in_storage ? 'Update' : 'Create' %]"></p>
+    <div class="text-end">
+        [% button( {
+            text => (terms.in_storage ? 'Update' : 'Create') _ ' terms',
+            attrs => {
+                type => 'submit',
+            },
+        } ) %]
+    </div>
 </form>
