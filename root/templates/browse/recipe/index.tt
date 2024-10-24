@@ -23,7 +23,17 @@ END %]
 </div>
 [% IF item.import_url %]
 <form method="get" action="[% item.import_url %]" class="action-btn">
-    <button type="submit" title="Import this recipe into one of your projects" class="btn btn-primary">Import&thinsp;<i class="material-icons">east</i></button>
+    [% tooltip_button( {
+        icon => 'east',
+        text => 'Import',
+        tooltip => {
+            content => 'Import this recipe into one of your projects',
+        },
+        attrs => {
+            type => 'submit',
+        },
+        icon_after_text => 1,
+    } ) %]
 </form>
 [% END;
 END;

@@ -10,9 +10,14 @@
         <div class="d-flex align-items-center justify-content-between gap-2 border rounded p-2">
             <div>[% link_project(proj) %]</div>
             <form method="get" action="[% proj.import_url %]" class="action-btn">
-                <button type="submit" class="btn btn-primary">
-                    <i class="material-icons">east</i>&thinsp;Import
-                </button>
+                [% button( {
+                    text => 'Import',
+                    icon => 'east',
+                    attrs => {
+                        type => 'submit',
+                    },
+                    icon_after_text => 1,
+                } ) %]
             </form>
         </div>
     </li>

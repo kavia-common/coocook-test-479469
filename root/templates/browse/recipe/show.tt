@@ -3,7 +3,12 @@
 js_push_template_path();
 css.push('/css/print.css') %]
 
-<button class="btn btn-primary my-3 material-icons" onclick="print()" title="Print">print</button>
+[% tooltip_button( {
+    icon => 'print',
+    tooltip => { content => 'Print' },
+    attrs => { onclick => 'print()' },
+    container_classes => 'd-inline-block my-3 no-print',
+} ) %]
 
 <div class="content-box">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -17,7 +22,17 @@ css.push('/css/print.css') %]
         </p>
     [% IF import_url %]
         <form method="get" action="[% import_url %]" class="no-print">
-            <button type="submit" title="Import this recipe into one of your projects" class="btn btn-primary">Import&thinsp;<i class="material-icons">east</i></button>
+            [% tooltip_button( {
+                icon => 'east',
+                text => 'Import',
+                tooltip => {
+                    content => 'Import this recipe into one of your projects',
+                },
+                attrs => {
+                    type => 'submit',
+                },
+                icon_after_text => 1,
+            } ) %]
         </form>
     [% END %]
     </div>
@@ -31,7 +46,13 @@ css.push('/css/print.css') %]
                 <input type="number" name="servings" id="servings" min="1" value="[% servings %]" class="form-control">
             </div>
             <div class="col-auto">
-                <button type="submit" class="btn btn-primary"><i class="material-icons">calculate</i>&thinsp;Show</button>
+                [% button( {
+                    text => 'Show',
+                    icon => 'calculate',
+                    attrs => {
+                        type => 'submit',
+                    },
+                } ) %]
             </div>
         </div>
     </form>
