@@ -31,7 +31,8 @@ has_admin = 0 %]
                         <option value="[% role %]" [% 'selected' IF o_u.role == role %]>[% role %]</option>
                     [% END %]
                     </select>
-                    <button class="btn btn-outline-secondary btn-sm material-icons" type="submit" title="Update role">done</button>
+                    [%# We don't use the button macro here. Because when we would use the macro the styling would break %]
+                    <button class="btn btn-outline-secondary btn-sm btn-quad material-icons" type="submit" data-bs-toggle="tooltip" data-bs-title="Update role">done</button>
                 </form>
             [% ELSE %]
                 <span class="px-2">[% o_u.role %]</span>
@@ -42,12 +43,32 @@ has_admin = 0 %]
                 [% IF o_u.transfer_ownership_url;
                     has_admin = 1 %]
                     <form name="transfer-ownership" method="post" action="[% o_u.transfer_ownership_url %]">
-                        <button class="btn btn-outline-secondary btn-sm btn-quad material-icons" type="submit" title="Transfer ownership">sync_alt</button>
+                        [% tooltip_button( {
+                            variant => 'outline-secondary',
+                            icon => 'sync_alt',
+                            tooltip => {
+                                content => 'Transfer ownership',
+                            },
+                            attrs => {
+                                type => 'submit',
+                            },
+                            button_classes => 'btn-sm',
+                        } ) %]
                     </form>
                 [% END %]
                 [% IF o_u.remove_url %]
                     <form class="ms-2" method="post" action="[% o_u.remove_url %]">
-                        <button class="btn btn-outline-danger btn-sm btn-quad material-icons" type="submit" title="Remove">delete_forever</button>
+                        [% tooltip_button( {
+                            variant => 'outline-danger',
+                            icon => 'delete_forever',
+                            tooltip => {
+                                content => 'Remove',
+                            },
+                            attrs => {
+                                type => 'submit',
+                            },
+                            button_classes => 'btn-sm',
+                        } ) %]
                     </form>
                 [% END %]
                 </div>
@@ -93,7 +114,12 @@ has_admin = 0 %]
                 </select>
             </div>
             <div class="d-flex justify-content-end">
-                <input class="btn btn-primary" type="submit" value="Add">
+                [% button( {
+                    text => 'Add',
+                    attrs => {
+                        type => 'submit',
+                    },
+                } ) %]
             </div>
         </form>
     [% ELSE %]

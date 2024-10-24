@@ -14,7 +14,12 @@ BLOCK new_org %]
                         <input type="text" name="name" placeholder="Organization name" pattern="[A-Za-z0-9_]+" value="[% last_input.name %]" class="form-control" required>
                     </div>
                     <div class="col-auto">
-                        <input type="submit" name="create" value="Create organization" class="btn btn-primary">
+                        [% button( {
+                            text  => 'Create organization',
+                            attrs => {
+                                name => 'create'
+                            }
+                        } ) %]
                     </div>
             </div>
         </div>
