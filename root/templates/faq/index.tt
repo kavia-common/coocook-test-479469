@@ -21,7 +21,16 @@ FOR faq IN faqs %]
             </h3>
             [% IF faq.edit_url %]
                 <form class="ms-auto" method="GET" action="[% faq.edit_url %]">
-                    <button class="btn btn-primary btn-sm btn-quad ms-1 material-icons" type="submit" title="Edit">edit</button>
+                    [% tooltip_button( {
+                        icon => 'edit',
+                        tooltip => {
+                            content => 'Edit',
+                        },
+                        container_classes => 'ms-1',
+                        attrs => {
+                            type => 'submit',
+                        },
+                    } ) %]
                 </form>
             [% END %]
         </div>

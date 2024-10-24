@@ -14,13 +14,28 @@ USE Markdown; %]
             <tr>
                 <td>[% faq.question_md | markdown %]</td>
                 <td class="btn-icon-1">
-                    <a class="btn btn-primary btn-sm btn-quad material-icons" href="[% faq.url %]">edit<a>
+                    [% tooltip_button( {
+                        icon => 'edit',
+                        tooltip => {
+                            content => 'Edit FAQ entry',
+                        },
+                        href => faq.url,
+                        button_classes => 'btn-sm',
+                    } ) %]
                 </td>
             </tr>
         [% END %]
             <tr>
                 <td colspan="2">
-                    <a class="btn btn-outline-primary w-100 material-icons" href="[% new_faq_url %]" title="Create FAQ entry">add</a>
+                    [% tooltip_button( {
+                        variant => 'outline-primary',
+                        icon => 'add',
+                        tooltip => {
+                            content => 'Create FAQ entry',
+                        },
+                        href => new_faq_url,
+                        container_classes => 'd-grid',
+                    } ) %]
                 </td>
             </tr>
         </tbody>

@@ -3,7 +3,11 @@
 [% IF faq %]
 <div class="row my-3">
     <div class="col">
-        <a class="btn btn-outline-primary" href="[% faq.url %]">Show the FAQ entry</a>
+        [% button( {
+            text => 'Show the FAQ entry',
+            variant => 'outline-primary',
+            href => faq.url,
+        } ) %]
     </div>
 </div>
 [% END %]
@@ -34,7 +38,12 @@
             </div>
         </div>
         <div class="text-end">
-            <button type="submit" class="btn btn-primary">[% faq.in_storage ? 'Update' : 'Create' %] Entry</button>
+            [% button( {
+                text => (faq.in_storage ? 'Update' : 'Create') _ ' Entry',
+                attrs => {
+                    type => 'submit',
+                },
+            } ) %]
         </div>
     </div>
 </div>
