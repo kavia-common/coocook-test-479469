@@ -335,39 +335,6 @@ Attempt to render a view, if needed.
 sub end : ActionClass('RenderView') {
     my ( $self, $c ) = @_;
 
-    for my $item ( $c->stash->{submenu_items}->@* ) {
-        next if $item->{forbidden};
-        next if $item->{url};
-
-        my $action = $item->{action};
-
-        my $capabilities = $self->action_for($action)->attributes->{RequiresCapability};
-
-        for my $capability (@$capabilities) {
-            if ( not $c->has_capability($capability) ) {
-                $item->{forbidden} = 1;
-                next;
-            }
-        }
-
-        if ( $c->action ne $action ) {
-            if ( $action =~ m/ ^ (admin|settings) \/ /x ) {    # TODO how to distinguish this in a generic way?
-                $item->{url} = $c->uri_for_action($action);
-            }
-            else {
-                if ( $c->project ) {
-                    $item->{url} = $c->project_uri($action);
-                }
-                else {
-                    $item->{forbidden} = 1;
-                }
-            }
-        }
-    }
-
-    # remove subitems that have the 'forbidden' flag
-    $c->stash->{submenu_items}->@* = grep { not $_->{forbidden} } $c->stash->{submenu_items}->@*;
-
     {
         my $errors = $c->stash->{errors};
         my $status = $c->res->status;
