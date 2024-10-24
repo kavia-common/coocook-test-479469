@@ -64,12 +64,14 @@
 
                                 <!-- Content changes here are also needed below for the green nav bar -->
                                 <!-- Start duplicate content -->
-                                [% IF project_urls || on_admin_pages %]
+                                [% IF project_urls || on_admin_pages || settings_urls %]
                                     <div class="d-block d-md-none">
                                         <hr class="border border-secondary">
+                                        [% IF project_urls || on_admin_pages %]
                                         <a class="nav-link" href="[% project_urls ? project_urls.project : admin_url %]">
                                             <h3 class="mb-0 d-flex align-items-center">[% project_urls ? display_project(project, { icon_class => 'md-24' }) : 'Admin' %]</h3>
                                         </a>
+                                        [% END %]
                                         <ul class="d-flex flex-column gap-2 p-0 m-0">
                                         [% IF project_urls %]
                                             <li class="nav-item d-block"><a class="nav-link" href="[% project_urls.recipes %]">Recipes <span class="badge rounded-pill text-dark project-pill">[% inventory.recipes %]</span></a></li>
@@ -93,6 +95,10 @@
                                             <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.recipes %]">Recipes</a></li>
                                             <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.terms %]">Terms</a></li>
                                             <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.users %]">Users</a></li>
+                                        [% ELSIF settings_urls %]
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% settings_urls.account %]">Account</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% settings_urls.organizations %]">Organizations</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% settings_urls.projects %]">Projects</a></li>
                                         [% END %]
                                         </ul>
                                     </div>
@@ -172,6 +178,10 @@
                             <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.recipes %]">Recipes</a></li>
                             <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.terms %]">Terms</a></li>
                             <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.users %]">Users</a></li>
+                        [% ELSIF settings_urls %]
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% settings_urls.account %]">Account</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% settings_urls.organizations %]">Organizations</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% settings_urls.projects %]">Projects</a></li>
                         [% END %]
                         <!-- End duplicate content -->
                     </ul>

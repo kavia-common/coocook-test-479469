@@ -8,11 +8,11 @@ sub base : Chained('/base') PathPart('settings') CaptureArgs(0) {
     my ( $self, $c ) = @_;
 
     $c->stash(
-        submenu_items => [
-            { action => 'settings/account',       text => "Account" },
-            { action => 'settings/organizations', text => "Organizations" },
-            { action => 'settings/projects',      text => "Projects" },
-        ],
+        settings_urls => {
+            account       => $c->uri_for_action_if_permitted('settings/account'),
+            organizations => $c->uri_for_action_if_permitted('settings/organizations'),
+            projects      => $c->uri_for_action_if_permitted('settings/projects'),
+        },
     );
 }
 

@@ -129,11 +129,10 @@ sub show : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('vie
         $day->{url} = $c->project_uri( '/print/day', $date->year, $date->month, $date->day );
     }
 
-    $c->stash(
-        permissions_url   => $c->project_uri('/permission/index'),
-        settings_url      => $c->project_uri( $self->action_for('settings') ),
-        shop_sections_url => $c->project_uri('/shop_section/index'),
+    $c->stash->{project_urls}{settings}    = $c->project_uri( $self->action_for('settings') );
+    $c->stash->{project_urls}{permissions} = $c->project_uri('/permission/index');
 
+    $c->stash(
         can_edit      => !!$c->has_capability('edit_project'),
         can_unarchive => !!$c->has_capability('unarchive_project'),
         days          => $days,

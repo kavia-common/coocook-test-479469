@@ -11,7 +11,7 @@ $t->get('/');
 $t->login_ok( 'john_doe', 'P@ssw0rd' );
 
 $t->follow_link_ok( { text => 'public Test Project' } );
-$t->follow_link_ok( { text => 'Articles' } );
+$t->follow_link_ok( { text => 'Articles 5' } );
 
 $t->follow_link_ok( { text => 'addNew article' } );
 
@@ -20,7 +20,7 @@ $t->submit_form_ok( { with_fields => { name => 'aether' } }, "create article" );
 is $t->schema->resultset('Article')->find( { name => 'aether' } )->units->count => 0,
   "... new article has no units";
 
-$t->follow_link_ok( { text => 'Articles' } );
+$t->follow_link_ok( { text => 'Articles 6' } );
 
 $t->text_contains('aether');
 
