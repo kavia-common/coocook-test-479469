@@ -57,37 +57,56 @@
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                         </div>
                         <div class="offcanvas-body justify-content-end">
-                            <ul class="d-flex flex-column flex-xl-row gap-2 p-0 m-0" id="project_nav">
+                            <ul class="d-flex flex-column flex-xl-row gap-2 p-0 m-0" id="main_nav">
                                 <li class="nav-item d-block d-xl-none"><a class="nav-link" href="[% homepage_url %]">Home</a></li>
-                                <li class="nav-item"><a class="nav-link" href="[% recipes_url %]">Recipes</a></li>
-                                <li class="nav-item"><a class="nav-link" href="[% projects_url %]">Projects</a></li>
+                                <li class="nav-item d-block"><a class="nav-link" href="[% recipes_url %]">Recipes</a></li>
+                                <li class="nav-item d-block"><a class="nav-link" href="[% projects_url %]">Projects</a></li>
 
-                                [% IF submenu_items.size > 0 %]
+                                <!-- Content changes here are also needed below for the green nav bar -->
+                                <!-- Start duplicate content -->
+                                [% IF project_urls || on_admin_pages %]
                                     <div class="d-block d-md-none">
                                         <hr class="border border-secondary">
-                                    [% IF project %]
-                                        <h3 class="text-light">Project [% project.name %]</h3>
-                                    [% END %]
+                                        <a class="nav-link" href="[% project_urls ? project_urls.project : admin_url %]">
+                                            <h3 class="mb-0 d-flex align-items-center">[% project_urls ? display_project(project, { icon_class => 'md-24' }) : 'Admin' %]</h3>
+                                        </a>
                                         <ul class="d-flex flex-column gap-2 p-0 m-0">
-                                            [% FOR item IN submenu_items;
-                                                IF item.url %]
-                                                    <li class="nav-item"><a class="nav-link" href="[% item.url %]">[% item.text %]</a></li>
-                                                [% ELSE; # TODO setting href="" doesn’t work if page is response to POST request and URL isn’t available via GET %]
-                                                    <li class="nav-item"><a class="nav-link text-primary" aria-current="page" href="">[% item.text %]</a></li>
-                                                [% END;
-                                            END %]
+                                        [% IF project_urls %]
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% project_urls.recipes %]">Recipes <span class="badge rounded-pill text-dark project-pill">[% inventory.recipes %]</span></a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% project_urls.articles %]">Articles <span class="badge rounded-pill text-dark project-pill">[% inventory.articles %]</span></a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% project_urls.tags %]">Tags <span class="badge rounded-pill text-dark project-pill">[% inventory.tags %]</span></a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% project_urls.purchase_lists %]">Purchase Lists <span class="badge rounded-pill text-dark project-pill">[% inventory.purchase_lists %]</span></a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% project_urls.units %]">Units <span class="badge rounded-pill text-dark project-pill">[% inventory.units %]</span></a></li>
+                                            [% IF user %]
+                                                <li class="nav-item d-block">
+                                                [% IF project_urls.import %]
+                                                    <a class="nav-link" href="[% project_urls.import %]">Import</a>
+                                                [% ELSE %]
+                                                    <span class="nav-link text-light disabled-import" data-bs-placement="bottom" data-bs-toggle="tooltip" data-bs-title="Nothing can be imported because there already is data in all categories">Import</span>
+                                                [% END %]
+                                                </li>
+                                            [% END %]
+                                        [% ELSIF on_admin_pages %]
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.faq %]">FAQ</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.organizations %]">Organizations</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.projects %]">Projects</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.recipes %]">Recipes</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.terms %]">Terms</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% admin_urls.users %]">Users</a></li>
+                                        [% END %]
                                         </ul>
                                     </div>
                                 [% END %]
+                                <!-- End duplicate content -->
                                 [% IF user %]
                                     <div class="d-block d-xl-none">
                                         <hr class="border border-secondary">
                                         <ul class="d-flex flex-column gap-2 p-0 m-0">
-                                            <li class="nav-item"><a class="nav-link" href="[% user_url %]">Profile</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="[% settings_url %]">Settings</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% user_url %]">Profile</a></li>
+                                            <li class="nav-item d-block"><a class="nav-link" href="[% settings_url %]">Settings</a></li>
                                             <hr class="border border-secondary">
-                                            <li class="nav-item"><form method="post" action="[% logout_url %]">
-                                                <button class="nav-link btn text-danger" name="logout">Sign out</button>
+                                            <li class="nav-item d-block"><form method="post" action="[% logout_url %]">
+                                                <button class="nav-link btn text-start text-danger w-100 rounded-0" name="logout">Sign out</button>
                                             </form></li>
                                         </ul>
                                     </div>
@@ -123,35 +142,38 @@
                     </div>
                 </div>
             </div>
-            <div class="bg-primary d-none d-md-block" id="submenu_nav">
+            <div class="bg-primary d-none d-md-block" id="sub_nav">
                 <div class="navbar-nav d-flex flex-row justify-content-between align-items-center container-md px-2">
                     <ul class="d-flex p-0 m-0">
 
+                        <!-- Content changes here are also needed above for the modal nav on smaller screens -->
+                        <!-- Start duplicate content -->
                         [% IF project_urls %]
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.project %]">[% display_project(project) %]</a></li>
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.recipes %]">Recipes</a><span class="badge rounded-pill bg-light text-dark">[% inventory.recipes %]</span></li>
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.articles %]">Articles</a><span class="badge rounded-pill bg-light text-dark">[% inventory.articles %]</span></li>
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.tags %]">Tags</a><span class="badge rounded-pill bg-light text-dark">[% inventory.tags %]</span></li>
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.purchase_lists %]">Purchase Lists</a><span class="badge rounded-pill bg-light text-dark">[% inventory.purchase_lists %]</span></li>
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% project_urls.units %]">Units</a><span class="badge rounded-pill bg-light text-dark">[% inventory.units %]</span></li>
+                            <li class="nav-item me-3"><a class="nav-link text-dark px-2 d-flex align-items-center" href="[% project_urls.project %]">[% display_project(project) %]</a></li>
+                            <li class="nav-item me-2"><a class="nav-link text-dark px-2" href="[% project_urls.recipes %]">Recipes <span class="badge rounded-pill text-dark project-pill">[% inventory.recipes %]</span></a></li>
+                            <li class="nav-item me-2"><a class="nav-link text-dark px-2" href="[% project_urls.articles %]">Articles <span class="badge rounded-pill text-dark project-pill">[% inventory.articles %]</span></a></li>
+                            <li class="nav-item me-2"><a class="nav-link text-dark px-2" href="[% project_urls.tags %]">Tags <span class="badge rounded-pill text-dark project-pill">[% inventory.tags %]</span></a></li>
+                            <li class="nav-item me-2"><a class="nav-link text-dark px-2" href="[% project_urls.purchase_lists %]">Purchase Lists <span class="badge rounded-pill text-dark project-pill">[% inventory.purchase_lists %]</span></a></li>
+                            <li class="nav-item me-2"><a class="nav-link text-dark px-2" href="[% project_urls.units %]">Units <span class="badge rounded-pill text-dark project-pill">[% inventory.units %]</span></a></li>
                             [% IF user %]
                                 <li class="nav-item">
                                 [% IF project_urls.import %]
                                     <a class="nav-link text-dark px-2" href="[% project_urls.import %]">Import</a>
                                 [% ELSE %]
-                                    <span class="px-2 disabled-import" data-bs-placement="bottom" data-bs-toggle="tooltip" data-bs-title="Nothing can be imported because there already is data in all categories">Import</span>
+                                    <span class="nav-link text-dark px-2 disabled-import" data-bs-placement="bottom" data-bs-toggle="tooltip" data-bs-title="Nothing can be imported because there already is data in all categories">Import</span>
                                 [% END %]
                                 </li>
                             [% END %]
+                        [% ELSIF on_admin_pages %]
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_url %]">Admin</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.faq %]">FAQ</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.organizations %]">Organizations</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.projects %]">Projects</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.recipes %]">Recipes</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.terms %]">Terms</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% admin_urls.users %]">Users</a></li>
                         [% END %]
-
-                        [% FOR item IN submenu_items;
-                            IF item.url %]
-                            <li class="nav-item"><a class="nav-link text-dark px-2" href="[% item.url %]">[% item.text %]</a></li>
-                            [% ELSE; # TODO setting href="" doesn’t work if page is response to POST request and URL isn’t available via GET %]
-                            <li class="nav-item"><a class="nav-link text-dark px-2 active" aria-current="page" href="">[% item.text %]</a></li>
-                            [% END;
-                        END %]
+                        <!-- End duplicate content -->
                     </ul>
                 </div>
             </div>

@@ -7,21 +7,7 @@ BEGIN { extends 'Coocook::Controller' }
 sub base : Chained('/base') PathPart('admin') CaptureArgs(0) {
     my ( $self, $c ) = @_;
 
-    my $admin_urls = $c->stash->{admin_urls};
-
-    my @items = (
-        { url => $c->stash->{admin_url},       text => "Admin" },
-        { url => $admin_urls->{faq},           text => "FAQ" },
-        { url => $admin_urls->{organizations}, text => "Organizations" },
-        { url => $admin_urls->{projects},      text => "Projects" },
-        { url => $admin_urls->{recipes},       text => "Recipes" },
-        { url => $admin_urls->{terms},         text => "Terms" },
-        { url => $admin_urls->{users},         text => "Users" },
-    );
-
-    $_->{url} or $_->{forbidden} = 1 for @items;
-
-    $c->stash( submenu_items => \@items );
+    $c->stash( on_admin_pages => 1 );
 }
 
 sub index : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('admin_view') {

@@ -138,43 +138,32 @@ header h1 {
     font-size: 2.5em;
 }
 
-/*** project nav ***/
-#project_nav .nav-link:not(.disabled-import) {
+/*** main nav ***/
+#main_nav .nav-link:not(.disabled-import) {
     color: var(--bs-light);
 }
 
-.nav-link.disabled-import {
-    color: #6c757d;
-    user-select: none;
-    cursor: pointer;
+.disabled-import {
+    opacity: 0.7;
 }
 
-#project_nav a:hover,
-#project_nav a:focus {
-    color: var(--bs-primary);
+#main_nav .nav-link:hover,
+#main_nav .nav-link:focus {
+    background: var(--bs-gray-700);
 }
 
 /*** submenu nav ***/
-#submenu_nav .nav-link:hover,
-#submenu_nav .nav-link.active,
-#submenu_nav .nav-link:focus {
+#sub_nav .nav-link:hover,
+#sub_nav .nav-link.active,
+#sub_nav .nav-link:focus {
     color: var(--bs-light) !important;
     background: var(--cc-green-dark);
 }
 
-/*** login logout section ***/
-.login-logout-btn {
-    background-color: transparent;
-    border: 0px;
-    -webkit-box-shadow: 0px 0px 0px rgba(255, 255, 255, 0) !important;
-    -moz-box-shadow: 0px 0px 0px rgba(255, 255, 255, 0) !important;
-    box-shadow: 0px 0px 0px rgba(255, 255, 255, 0) !important;
-}
-
-.login-logout-btn:active,
-.login-logout-btn:hover,
-.login-logout-btn:focus {
-    color: var(--bs-light);
+.project-pill {
+    background: #d8fccf;
+    display: inline-block;
+    margin-left: 0.25em;
 }
 
 /******** end header part ********/
