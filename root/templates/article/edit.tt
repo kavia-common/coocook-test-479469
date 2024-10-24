@@ -116,7 +116,12 @@ IF article; escape_title( 'Article', article.name ); ELSE; title="New Article"; 
 
     <hr>
 
-    <input class="btn btn-primary" type="submit" value="[% article ? 'Update' : 'Create' %]">
+    [% button( {
+        text => (article ? 'Update' : 'Create'),
+        attrs => {
+            type => 'submit',
+        },
+    } ) %]
 
 </form>
 
