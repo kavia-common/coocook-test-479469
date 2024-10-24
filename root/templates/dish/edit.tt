@@ -17,9 +17,14 @@ js.push('/js/tagAutocomplete.js');
     <div class="offset-sm-1 col-sm-5 text-left">
         <div class="d-flex justify-content-end">
             <form method="post" action="[% delete_url %]">
-                <button type="button" class="btn btn-danger" title="Delete dish" aria-expanded="false">
-                    <i class="material-icons">delete_forever</i> Delete
-                </button>
+                [% button( {
+                    variant => 'danger',
+                    text => 'Delete',
+                    icon => 'delete_forever',
+                    attrs => {
+                        type => 'submit',
+                    },
+                } ) %]
             </form>
         </div>
 
@@ -85,7 +90,12 @@ js.push('/js/tagAutocomplete.js');
             </div>
         </div>
         <div class="text-end">
-            <button type="submit" class="btn btn-primary">Update dish</button>
+            [% button( {
+                text => 'Update dish',
+                attrs => {
+                    type => 'submit',
+                },
+            } ) %]
         </div>
     </div>
 </div>
@@ -110,7 +120,12 @@ class="col-sm-12 py-3">
                     <input  id="recalculate_servings" type="number" name="servings" value="[% dish.servings %]" class="form-control">
                 </div>
                 <div class="col-sm-4 mt-3 mt-sm-0 text-end">
-                    <button type="submit" class="btn btn-primary">Recalculate values</button>
+                    [% button( {
+                        text => 'Recalculate values',
+                        attrs => {
+                            type => 'submit',
+                        },
+                    } ) %]
                 </div>
             </div>
         </div>
