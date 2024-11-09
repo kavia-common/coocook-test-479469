@@ -74,6 +74,7 @@ subtest users => sub {
             qw(
               _x x_ x y z
               sort_c sort_a sort_b
+              so%rt so\rt so_rt
             )
         ]
     );
@@ -91,4 +92,13 @@ subtest users => sub {
         hash { field name => 'sort_c'; etc },
       ],
       "matches of equal priority sorted alphabetically";
+
+    for ( [ percent => '%' ], [ backslash => '\\' ], [ underscore => '_' ] ) {
+        my ( $name, $symbol ) = @$_;
+
+        is $autocomplete->users("o$symbol") => [
+            hash { field name => "so${symbol}rt"; etc },    # but not sort_*
+          ],
+          "$name sign '$symbol' is escaped";
+    }
 };

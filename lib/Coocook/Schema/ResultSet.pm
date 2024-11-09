@@ -100,15 +100,21 @@ alphabetically by C<@columns> in given order
 sub like_best_match {
     my ( $self, $search, $columns ) = @_;
 
+    for ($search) {    # escape special characters
+        s/\\/\\\\/g;
+        s/%/\\%/g;
+        s/_/\\_/g;
+    }
+
     my $match_complete = $search;
     my $match_start    = "$search%";
     my $match_anywhere = "%$search%";
 
-    my $columns_like = join ' OR ', map { "$_ LIKE ?" } @$columns;
+    my $columns_like = join ' OR ', map { qq($_ LIKE ? ESCAPE '\\') } @$columns;
 
     return $self->search(
         [    # OR
-            map +{ $_ => { like => $match_anywhere } }, @$columns
+            map +{ $_ => \[ q(LIKE ? ESCAPE '\\'), $match_anywhere ] }, @$columns
         ],
         {
             order_by => [
