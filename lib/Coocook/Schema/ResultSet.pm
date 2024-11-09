@@ -72,8 +72,8 @@ sub assert_no_sth ($self) {
 
 =head2 $rs->like_best_match( $search_string, \@columns )
 
-Search for rows that have any of C<@columns> C<LIKE> C<$search_string>
-and order results by
+Search for rows that have any of C<@columns> C<ILIKE> C<$search_string>
+(case-insensitively!) and order results by
 
 =over 4
 
@@ -100,7 +100,14 @@ alphabetically by C<@columns> in given order
 sub like_best_match {
     my ( $self, $search, $columns ) = @_;
 
-    for ($search) {    # escape special characters
+    my $sqlt_type = $self->result_source->storage->sqlt_type;
+    my $ILIKE     = {
+        'SQLite'     => 'LIKE',    # has no ILIKE operator, is case-insensitively anyway
+        'PostgreSQL' => 'ILIKE',
+    }->{$sqlt_type}
+      || die "unexpected database type: " . $sqlt_type;
+
+    for ($search) {                # escape special characters
         s/\\/\\\\/g;
         s/%/\\%/g;
         s/_/\\_/g;
@@ -110,11 +117,11 @@ sub like_best_match {
     my $match_start    = "$search%";
     my $match_anywhere = "%$search%";
 
-    my $columns_like = join ' OR ', map { qq($_ LIKE ? ESCAPE '\\') } @$columns;
+    my $columns_like = join ' OR ', map { qq($_ $ILIKE ? ESCAPE '\\') } @$columns;
 
     return $self->search(
         [    # OR
-            map +{ $_ => \[ q(LIKE ? ESCAPE '\\'), $match_anywhere ] }, @$columns
+            map +{ $_ => \[ qq($ILIKE ? ESCAPE '\\'), $match_anywhere ] }, @$columns
         ],
         {
             order_by => [
