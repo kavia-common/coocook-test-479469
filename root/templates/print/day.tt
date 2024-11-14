@@ -1,6 +1,12 @@
 [% css.push('/css/print.css') %]
 
-<button class="btn btn-primary my-3 material-icons" onclick="print()" title="Print">print</button>
+<div class="my-3 d-flex gap-1">
+    [% tooltip_button( {
+        icon => 'print',
+        tooltip => { content => 'Print' },
+        attrs => { onclick => 'print()' },
+    } ) %]
+</div>
 
 [% FOR meal IN meals %]
 <h3 class="display-5">[% meal.name | html %]</h3>
