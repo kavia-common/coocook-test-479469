@@ -18,10 +18,6 @@ my @created_dbs;
 # 1. try Test::PostgreSQL if installed and try to spin up temporary server
 # 2. try to connect to remote PostgreSQL server (only works if PG* env vars are set)
 BEGIN {
-    # show progress 1/x as early as possible
-    $FIRST_PGSQL_SCHEMA_VERSION = 21;
-    plan tests => 3 + ( $Coocook::Schema::VERSION - $FIRST_PGSQL_SCHEMA_VERSION ) + 14;
-
     local $@ = undef;
     my $psql = eval {
         require Test::PostgreSQL;
@@ -50,7 +46,13 @@ BEGIN {
         }
     }
 
-    $dsn or skip_all "Neither Test::PostgreSQL nor remote PostgreSQL server available";
+    if ($dsn) {
+        $FIRST_PGSQL_SCHEMA_VERSION = 21;
+        plan tests => 3 + ( $Coocook::Schema::VERSION - $FIRST_PGSQL_SCHEMA_VERSION ) + 14;
+    }
+    else {
+        skip_all "Neither Test::PostgreSQL nor remote PostgreSQL server available";
+    }
 }
 
 END {    # remove temporary databases
