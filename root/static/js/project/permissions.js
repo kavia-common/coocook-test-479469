@@ -6,10 +6,10 @@ function renderUserOrgOption(data) {
         .map((elem) => ({
             id: elem.name,
             name: elem.name,
-            mark: true,
+            mark: `${elem.display_name} (${elem.name})`,
             display: `<i class="material-icons">${
                 elem.type === "user" ? "person" : "groups"
-            }</i> ${elem.display_name} (${elem.name})`,
+            }</i> {{label}}`,
         }));
 }
 

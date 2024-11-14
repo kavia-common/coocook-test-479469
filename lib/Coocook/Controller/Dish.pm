@@ -68,6 +68,7 @@ sub edit : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('vie
         prepare_meals      => [ $prepare_meals->all ],
         add_ingredient_url => $c->project_uri( '/dish/add',    $dish->id ),
         delete_url         => $c->project_uri( '/dish/delete', $dish->id ),
+        static_base_url    => $c->uri_for_static('/'),
     );
 
     for my $ingredient ( $c->stash->{ingredients}->@* ) {

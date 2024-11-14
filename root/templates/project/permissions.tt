@@ -90,9 +90,8 @@ has_admin = 0 %]
                   id="user"
                   required
                   name="id"
-                  data-url="/autocomplete/organizations_users"
-                  additionalQuery="exclude_project=[% project.id %]"
-                  static-base-uri="[% uri_for_static('/') %]"
+                  data-url="[% autocomplete_data_url | html %]"
+                  static-base-url="[% static_base_url | html %]"
                 ></cc-ajax-autocomplete>
             </div>
             <div class="mb-2">

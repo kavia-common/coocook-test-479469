@@ -9,8 +9,8 @@ function renderUserOption(data) {
         .map((elem) => ({
             id: elem.name,
             name: elem.name,
-            mark: true,
-            display: `<i class="material-icons">groups</i> ${elem.display_name} (${elem.name})`,
+            mark: `${elem.display_name} (${elem.name})`,
+            display: `<i class="material-icons">groups</i> {{label}}`,
         }));
 }
 

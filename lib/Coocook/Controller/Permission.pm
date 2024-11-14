@@ -76,7 +76,14 @@ sub index : GET HEAD Chained('/project/submenu') PathPart('permissions') Args(0)
         @other_identities > 0
           and $c->stash( other_identities => \@other_identities );
 
-        $c->stash( add_permission_url => $c->project_uri( $self->action_for('add') ) );
+        $c->stash(
+            add_permission_url    => $c->project_uri( $self->action_for('add') ),
+            static_base_url       => $c->uri_for_static('/'),
+            autocomplete_data_url => $c->uri_for_action(
+                '/ajax/autocomplete/organizations_users',
+                { exclude_project => $c->project->id }
+            ),
+        );
     }
 
     $c->stash(

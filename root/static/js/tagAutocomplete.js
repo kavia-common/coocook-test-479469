@@ -5,7 +5,7 @@ function getTagOptions() {
     return tags.map((elem) => ({
         id: elem.name,
         name: elem.name,
-        mark: true,
+        mark: elem.name,
     }));
 }
 

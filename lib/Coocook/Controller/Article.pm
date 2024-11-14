@@ -109,7 +109,10 @@ sub edit : GET HEAD Chained('base') PathPart('') Args(0) RequiresCapability('vie
 
     my $units = $article->units;
 
-    $c->stash( submit_url => $c->project_uri( $self->action_for('update'), $article->id ) );
+    $c->stash(
+        submit_url      => $c->project_uri( $self->action_for('update'), $article->id ),
+        static_base_url => $c->uri_for_static('/'),
+    );
 }
 
 =head1 CRUD ENDPOINTS

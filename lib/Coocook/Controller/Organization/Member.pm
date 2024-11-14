@@ -59,8 +59,11 @@ sub index : GET HEAD Chained('/organization/base') PathPart('members') Args(0)
 
     if ( my @other_users = $organization->users_without_membership->sorted->hri->all ) {
         $c->stash(
-            add_url     => $c->uri_for( $self->action_for('add'), [ $organization->name ] ),
-            other_users => \@other_users,
+            add_url               => $c->uri_for( $self->action_for('add'), [ $organization->name ] ),
+            static_base_url       => $c->uri_for_static('/'),
+            other_users           => \@other_users,
+            autocomplete_data_url =>
+              $c->uri_for_action( '/ajax/autocomplete/users', { exclude_organization => $organization->id } ),
         );
     }
 
