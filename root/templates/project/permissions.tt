@@ -86,14 +86,14 @@ has_admin = 0 %]
         <form method="post" action="[% add_permission_url %]" id="add-member">
             <div class="mb-2">
                 <label for="user" class="form-label">User/Organization</label>
-                <cc-search
+                <cc-ajax-autocomplete
                   id="user"
                   required
                   name="id"
                   data-url="/autocomplete/organizations_users"
                   additionalQuery="exclude_project=[% project.id %]"
                   static-base-uri="[% uri_for_static('/') %]"
-                ></cc-search>
+                ></cc-ajax-autocomplete>
             </div>
             <div class="mb-2">
                 <label for="role" class="form-label">Role</label>

@@ -15,6 +15,6 @@ function renderUserOption(data) {
 }
 
 setTimeout(() => {
-    const search = document.getElementById("user");
-    search.renderFunc = renderUserOption;
+    const ajaxAutocomplete = document.getElementById("user");
+    ajaxAutocomplete.renderFunc = renderUserOption;
 }, 1_000);

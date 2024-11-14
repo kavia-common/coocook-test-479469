@@ -23,6 +23,6 @@ const orgList = Array.from(
 );
 
 setTimeout(() => {
-    const search = document.getElementById("user");
-    search.renderFunc = renderUserOrgOption;
+    const ajaxAutocomplete = document.getElementById("user");
+    ajaxAutocomplete.renderFunc = renderUserOrgOption;
 }, 1_000);
