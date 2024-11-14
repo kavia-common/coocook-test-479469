@@ -56,7 +56,7 @@ my @rules = (
                   or $user->has_any_organization_role( $organization, 'owner', 'admin' )
             );
         },
-        grants_capabilities => [qw< edit_organization >],
+        grants_capabilities => [qw< edit_organization manage_organization_memberships >],
     },
     {
         needs_input => [ 'user', 'organization', 'user_object', 'role' ],

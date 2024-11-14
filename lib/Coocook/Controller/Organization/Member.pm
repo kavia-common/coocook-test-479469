@@ -57,7 +57,9 @@ sub index : GET HEAD Chained('/organization/base') PathPart('members') Args(0)
         $_->{edit_url} = $c->uri_for( $self->action_for('edit'), [ $organization->name, $user->name ] );
     }
 
-    if ( my @other_users = $organization->users_without_membership->sorted->hri->all ) {
+    if ( $c->has_capability('manage_organization_memberships')
+        and my @other_users = $organization->users_without_membership->sorted->hri->all )
+    {
         $c->stash(
             add_url               => $c->uri_for( $self->action_for('add'), [ $organization->name ] ),
             static_base_url       => $c->uri_for_static('/'),
