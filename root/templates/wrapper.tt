@@ -193,7 +193,7 @@
     [% INCLUDE $include_between_header_and_main IF include_between_header_and_main %]
 
     <main class="container-md py-3 mb-auto">
-        <div class="row my-3">
+        <div class="row [% 'my-3' IF messages.size != 0 %]">
             <div id="messages" class="col-12">
             [% WHILE (message = messages.next) %]
                 <div class="alert alert-[% SWITCH message.type; CASE "debug" %]dark[% CASE "warn" %]warning[% CASE "error" %]danger[% CASE %]success[% END %]" role="alert">
