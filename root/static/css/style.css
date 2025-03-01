@@ -367,11 +367,18 @@ cc-autocomplete {
 
 .extra-col button {
     font-weight: bold;
-    padding: 1px;
+}
+
+.extra-col > * {
+    height: 34px;
 }
 
 .print {
     display: none;
+}
+
+.role-form select {
+    width: unset;
 }
 
 /* Show/hide action buttons on hover/no hover */

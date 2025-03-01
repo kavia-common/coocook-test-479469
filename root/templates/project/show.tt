@@ -57,7 +57,13 @@ IF project.archived;
 
 <h2 class="display-3">[% project.name | html %]</h2>
 
-<button class="btn btn-primary my-3 material-icons" onclick="print()" title="Print">print</button>
+<div class="my-3 d-flex gap-1 no-print">
+    [% tooltip_button( {
+        icon => 'print',
+        tooltip => { content => 'Print' },
+        attrs => { onclick => 'print()' },
+    } ) %]
+</div>
 
 <div class="mb-3">
     [% USE Markdown;
@@ -71,9 +77,17 @@ IF project.archived;
         <th scope="col">Meal</th>
         <th scope="col">Dishes</th>
         <th class="no-print">
-            <div class="d-grid">
-                <button class="btn btn-outline-primary btn-sm btn-quad material-icons" title="Add extra column" data-bs-focus="" data-bs-toggle="modal" data-bs-target="#addCol">add</button>
-            </div>
+            [% tooltip_button( {
+                variant => 'outline-primary',
+                icon => 'add',
+                tooltip => { content => 'Add extra column' },
+                attrs => {
+                    'data-bs-toggle' => 'modal',
+                    'data-bs-target' => '#addCol',
+                },
+                button_classes => 'btn-sm btn-no-quad',
+                container_classes => 'd-grid',
+            } ) %]
         </th>
     </tr>
 </thead>

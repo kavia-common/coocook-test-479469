@@ -18,23 +18,34 @@ const openEdit = (e) => {
 
 const addCol = (e) => {
     e.preventDefault();
-    let name = document.getElementById("col-name").value;
-    let head = table.querySelector("th:last-child");
-    let btn = document.createElement("button");
+    const name = document.getElementById("col-name").value;
+    const head = table.querySelector("th:last-child");
+
+    const btn = document.createElement("button");
     btn.innerText = name;
-    btn.className = "btn btn-outline-dark";
-    btn.title = "Edit column";
+    btn.className =
+        "btn btn-outline-dark btn-sm d-inline-flex justify-content-center align-items-center";
     btn.onclick = openEdit;
-    let th = document.createElement("th");
+
+    const btnContainer = document.createElement("span");
+    btnContainer.className = "d-grid";
+    btnContainer.append(btn);
+
+    const th = document.createElement("th");
     th.className = "extra-col";
-    th.append(btn);
+    th.append(btnContainer);
+
     head.parentElement.insertBefore(th, head);
     addModal.hide();
-    for (let row of table.querySelectorAll("tbody tr")) {
-        let tmp = document.createElement("td");
+    for (const row of table.querySelectorAll("tbody tr")) {
+        const tmp = document.createElement("td");
         tmp.innerHTML = "&nbsp;";
         row.append(tmp);
     }
+
+    bootstrap.Tooltip.getOrCreateInstance(btnContainer, {
+        title: "Edit column",
+    });
 };
 
 const saveCol = (e) => {

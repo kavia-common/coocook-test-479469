@@ -41,8 +41,14 @@ js_push_template_path() %]
             [% END %]
         </div>
     </div>
-
-    <button class="btn btn-primary">Import</button>
+    <div class="text-end">
+        [% button( {
+            text => 'Import',
+            attrs => {
+                type => 'submit',
+            },
+        } ) %]
+    </div>
 </form>
 [% END %]
 

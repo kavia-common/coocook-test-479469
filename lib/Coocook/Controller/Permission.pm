@@ -39,6 +39,9 @@ sub index : GET HEAD Chained('/project/submenu') PathPart('permissions') Args(0)
         my $projects_users = $c->project->projects_users->prefetch('user');
 
         while ( my $project_user = $projects_users->next ) {
+            my $can_transfer_onership =
+              $c->has_capability( 'transfer_project_ownership', { permission => $project_user } );
+
             push @permissions, {
                 role     => $project_user->role,
                 sort_key => $project_user->user->name_fc,
@@ -51,8 +54,7 @@ sub index : GET HEAD Chained('/project/submenu') PathPart('permissions') Args(0)
                 ? $c->project_uri( $self->action_for('edit'), $project_user->user->name )
                 : undef,
 
-                make_owner_url =>
-                  $c->has_capability( 'transfer_project_ownership', { permission => $project_user } )
+                make_owner_url => $can_transfer_onership
                 ? $c->project_uri( $self->action_for('make_owner'), $project_user->user->name )
                 : undef,
 
@@ -60,6 +62,10 @@ sub index : GET HEAD Chained('/project/submenu') PathPart('permissions') Args(0)
                 ? $c->project_uri( $self->action_for('revoke'), $project_user->user->name )
                 : undef,
             };
+
+            if ($can_transfer_onership) {
+                $c->stash( can_transfer_ownership => 1 );
+            }
         }
     }
 

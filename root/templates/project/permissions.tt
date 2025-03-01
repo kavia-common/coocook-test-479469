@@ -10,12 +10,12 @@ has_admin = 0 %]
         <tr class="sticky-top">
             <th scope="col">User/Organization</th>
             <th scope="col">Role</th>
-            <th scope="col" class="btn-icon-1"></th>
+            <th scope="col" class="[% can_transfer_ownership ? 'btn-icon-2' : 'btn-icon-1' %]"></th>
         </tr>
     </thead>
     <tbody>
 [% FOR permission IN permissions %]
-        <tr>
+        <tr class="parent">
             <td>
     [% IF permission.organization;
         link_organization(permission.organization);
@@ -26,41 +26,56 @@ has_admin = 0 %]
     END %]
             </td>
             <td>
-    [% IF permission.edit_url %]
-                <form method="post" action="[% permission.edit_url %]" class="inline">
-                    <div class="row g-2 align-items-center">
-                        <div class="col-auto">
+            [% IF permission.edit_url %]
+                <form method="post" action="[% permission.edit_url %]" class="inline role-form">
+                    <div class="d-flex gap-1 align-items-center">
                         <select name="role" class="form-select">
-        [% FOR role IN roles %]
+                        [% FOR role IN roles %]
                             <option value="[% role %]" [% 'selected' IF permission.role == role %]>[% role %]</option>
-        [% END %]
+                        [% END %]
                         </select>
-                        </div>
-                        <div class="col-auto">
-                        <input type="submit" value="Save" class="btn btn-primary">
-                        </div>
+                        [% tooltip_button( {
+                            icon => 'check',
+                            tooltip => { content => 'Save' },
+                            attrs => {
+                                'type' => 'submit',
+                            },
+                            container_classes => 'action-btn',
+                        } ) %]
                     </div>
                 </form>
-    [% ELSE %]
+            [% ELSE %]
                 [% permission.role %]
-    [% END %]
+            [% END %]
             </td>
             <td>
-                <div class="row g-2 align-items-center">
-    [% IF permission.revoke_url %]
-                    <div class="col-auto">
-                        <form method="post" action="[% permission.revoke_url %]" class="inline">
-                            <button type="submit" title="Revoke" class="btn btn-outline-danger btn-sm btn-quad material-icons">delete_forever</button>
-                        </form>
-                    </div>
-    [% END %]
-    [% IF permission.make_owner_url %]
-                    <div class="col-auto">
-                        <form method="post" action="[% permission.make_owner_url %]" class="inline">
-                            <input type="submit" value="Transfer ownership" class="btn btn-primary">
-                        </form>
-                    </div>
-    [% END %]
+                <div class="d-flex gap-1 align-items-center justify-content-end action-btn">
+                [% IF permission.make_owner_url %]
+                    <form method="post" action="[% permission.make_owner_url %]" class="inline">
+                        [% tooltip_button( {
+                            variant => 'outline-primary',
+                            icon => 'transfer_within_a_station',
+                            tooltip => { content => 'Transfer ownership' },
+                            attrs => {
+                                'type' => 'submit',
+                            },
+                            button_classes => 'btn-sm',
+                        } ) %]
+                    </form>
+                [% END;
+                IF permission.revoke_url %]
+                    <form method="post" action="[% permission.revoke_url %]" class="inline">
+                        [% tooltip_button( {
+                            variant => 'outline-danger',
+                            icon => 'delete_forever',
+                            tooltip => { content => 'Revoke permission' },
+                            attrs => {
+                                'type' => 'submit',
+                            },
+                            button_classes => 'btn-sm',
+                        } ) %]
+                    </form>
+                [% END %]
                 </div>
             </td>
         </tr>
@@ -103,7 +118,12 @@ has_admin = 0 %]
                 </select>
             </div>
             <div class="d-flex justify-content-end">
-                <input class="btn btn-primary" type="submit" value="Add">
+                [% button( {
+                    text => 'Add',
+                    attrs => {
+                        type => 'submit',
+                    },
+                } ) %]
             </div>
         </form>
     [% ELSE %]
