@@ -20,7 +20,9 @@
                 <input id="store_username" class="form-check-input" type="checkbox" name="store_username" [% 'checked' IF store_username %]>
                 <label for="store_username">Remember username for next login</label>
             </div>
-            <input type="submit" value="Sign in" class="btn btn-primary">
+            [% button( {
+                text => 'Sign in',
+            } ) %]
         </form>
     </div>
 
