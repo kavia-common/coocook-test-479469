@@ -2,20 +2,26 @@
 js_push_template_path() %]
 
 <div class="d-flex gap-2">
-    <button class="btn btn-primary update" title="Edit tag" data-bs-toggle="modal" data-bs-target="#edit-tag">
-        <i class="material-icons">edit</i> Edit
-    </button>
-    [% IF is_in_use %]
-    <button class="btn btn-danger" title="Delete tag" data-bs-toggle="modal" data-bs-target="#delete-tag">
-        <i class="material-icons">delete_forever</i> Delete
-    </button>
-    [% ELSE %]
+    [% button( {
+        text => 'Edit',
+        icon => 'edit',
+        attrs => {
+            'data-bs-toggle' => 'modal',
+            'data-bs-target' => '#edit-tag',
+        },
+        button_classes => 'update',
+    } ) %]
     <form method="post" action="[% delete_url %]">
-        <button id="delete-btn" type="submit" class="btn btn-danger" title="Delete tag">
-            <i class="material-icons">delete_forever</i> Delete
-        </button>
+        [% button( {
+            text => 'Delete',
+            icon => 'delete',
+            disabled => is_in_use,
+            variant => 'danger',
+            attrs => {
+                id => 'delete-btn',
+            },
+        } ) %]
     </form>
-    [% END %]
 </div>
 
 <div class="row">

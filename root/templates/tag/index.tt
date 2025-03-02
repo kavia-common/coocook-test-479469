@@ -1,63 +1,83 @@
 [% title = "Tags";
 
-js_push_template_path() %]
+js_push_template_path();
 
-<p>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-tag">
-        <i class="material-icons">add</i> New Tag
-    </button>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-tg">
-        <i class="material-icons">add</i> New Tag group
-    </button>
-</p>
+BLOCK new_element %]
 
-[% FOR group IN groups %]
+<div class="d-flex gap-1">
+[%
+    button( {
+        text => 'New Tag',
+        icon => 'add',
+        attrs => {
+            'data-bs-toggle' => 'modal',
+            'data-bs-target' => '#add-tag',
+        },
+    } );
+    button( {
+        text => 'New Tag group',
+        icon => 'add',
+        attrs => {
+            'data-bs-toggle' => 'modal',
+            'data-bs-target' => '#add-tg',
+        },
+    } );
+%]
+</div>
+[% END;
+
+PROCESS new_element;
+
+FOR group IN groups %]
 <div class="my-4 card">
     <div class="card-header d-flex flex-wrap gap-1 align-items-center">
         <h3 class="card-title">Tag Group <i>[% group.name | html %]</i></h3>
         <div class="ms-auto d-flex gap-1">
-            <button
-                class="btn btn-outline-dark btn-sm btn-quad atg"
-                title="Add tag to tag group [% group.name | html %]"
-                data-bs-target="#add-to-group"
-                data-bs-toggle="modal"
-                data-id="[% group.id %]"
-                data-name="[% group.name | html %]"
-            >
-                <i class="material-icons">add</i>
-            </button>
-            <button
-                class="btn btn-sm btn-quad btn-outline-dark edit-tg"
-                title="Edit tag group [% group.name | html %]"
-                data-bs-target="#tg-edit"
-                data-bs-toggle="modal"
-                data-comment="[% group.comment | html %]"
-                data-name="[% group.name | html %]"
-                data-url="[% group.update_url %]"
-            >
-                <i class="material-icons">edit</i>
-            </button>
-            [% IF group.tags.size %]
-            <div
-                title="Can't delete tag group which contains tags"
-                data-bs-placement="bottom"
-                data-bs-toggle="tooltip"
-            >
-                <button class="btn btn-sm btn-quad btn-outline-danger" disabled>
-                    <i class="material-icons">delete</i>
-                </button>
-            </div>
-            [% ELSE %]
+        [%
+            group_name = group.name | html;
+            group_comment = group.comment | html;
+            tooltip_button( {
+                variant => 'outline-dark',
+                icon => 'add',
+                tooltip => {
+                    content => 'Add tag to tag group '_ group_name,
+                },
+                attrs => {
+                    'data-id' => group.id,
+                    'data-name' => group_name,
+                    'data-bs-toggle' => 'modal',
+                    'data-bs-target' => '#add-to-group',
+                },
+                button_classes => 'btn-sm atg',
+            } );
+            tooltip_button( {
+                variant => 'outline-dark',
+                icon => 'edit',
+                tooltip => {
+                    content => 'Edit tag group '_ group_name,
+                },
+                attrs => {
+                    'data-url' => group.update_url,
+                    'data-name' => group_name,
+                    'data-comment' => group_comment,
+                    'data-bs-toggle' => 'modal',
+                    'data-bs-target' => '#tg-edit',
+                },
+                button_classes => 'btn-sm edit-tg',
+            } )
+        %]
             <form method="post" action="[% group.delete_url %]">
-                <button
-                    class="btn btn-sm btn-quad btn-outline-danger"
-                    title="Delete tag group [% group.name | html %]"
-                    type="submit"
-                >
-                    <i class="material-icons">delete</i>
-                </button>
+                [% tooltip_button( {
+                    variant => 'outline-danger',
+                    icon => 'delete',
+                    disabled => group.tags.size,
+                    tooltip => {
+                        content => 'Delete tag group  '_ group_name,
+                        disabled_content => "Can't delete tag group which contains tags",
+                    },
+                    button_classes => 'btn-sm',
+                } ) %]
             </form>
-            [% END %]
         </div>
     </div>
     <div class="card-body">
@@ -83,18 +103,11 @@ js_push_template_path() %]
         [% END %]
     </div>
 </div>
-[% END %]
+[% END;
 
-<p>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-tag">
-        <i class="material-icons">add</i> New Tag
-    </button>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-tg">
-        <i class="material-icons">add</i> New Tag group
-    </button>
-</p>
+PROCESS new_element;
 
-[% WRAPPER includes/infobox.tt %]
+WRAPPER includes/infobox.tt %]
     <em>Tags</em> are keywords that can be attached to recipes, dishes and articles.
     They can be used to filter them during search or to highlight important aspects.
 </p>
