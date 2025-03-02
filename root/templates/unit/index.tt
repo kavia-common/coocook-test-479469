@@ -4,9 +4,14 @@ js_push_template_path();
 
 new = BLOCK %]
 <p>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#create-unit-modal" title="Add new unit">
-        <i class="material-icons">add</i>&thinsp;New unit
-    </button>
+    [% button( {
+        text => 'New unit',
+        icon => 'add',
+        attrs => {
+            'data-bs-toggle' => 'modal',
+            'data-bs-target' => '#create-unit-modal',
+        },
+    } ) %]
 </p>
 [% END; new %]
 
@@ -45,17 +50,18 @@ new = BLOCK %]
         [% END;
         IF loop.first %]
             <td rowspan="[% unit.conversions.size %]">
-                [% IF unit.delete_url %]
                 <form action="[% unit.delete_url %]" method="post" class="sticky-top sticky-stacked bg-white action-btn" style="z-index:1010;">
-                    <button class="btn btn-outline-danger btn-sm btn-quad" type="submit" title="Delete">
-                        <i class="material-icons">delete_forever</i>
-                    </button>
+                    [% tooltip_button( {
+                        icon => 'delete',
+                        variant => 'outline-danger',
+                        disabled => !unit.delete_url,
+                        tooltip => {
+                            content => 'Delete unit',
+                            disabled_content => 'This is used for dish/recipe ingredients or purchase list items',
+                        },
+                        button_classes => 'btn-sm',
+                    } ) %]
                 </form>
-                [% ELSE %]
-                <button class="sticky-top sticky-stacked bg-white btn btn-outline-danger btn-sm btn-quad action-btn" disabled title="This is used for dish/recipe ingredients or purchase list items" style="pointer-events:auto;cursor:default">
-                    <i class="material-icons">delete_forever</i>
-                </button>
-                [% END %]
             </td>
         [% END %]
         </tr>

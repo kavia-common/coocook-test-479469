@@ -14,7 +14,9 @@ END %]
         </div>
     </div>
 
-    <input class="btn btn-primary" type="submit" value="Update">
+    [% button( {
+        text => 'Update',
+    } ) %]
 </form>
 
 <h2>Conversions</h2>
@@ -40,7 +42,10 @@ END %]
                     </select>
                 </div>
                 <div class="d-flex align-items-center" style="width: fit-content;">
-                    <input type="submit" value="Add" class="btn btn-primary btn-sm">
+                    [% button( {
+                        text => 'Add',
+                        button_classes => 'btn-sm',
+                    } ) %]
                 </div>
             </div>
         </div>
@@ -53,7 +58,7 @@ END %]
             <div class="text-nowrap">1&thinsp;<i>[% unit.long_name | html %]</i> is equal to</div>
 
         [% IF conversion.update_url %]
-            <form action="[% conversion.update_url %]" method="post" id="update_conversion_to_unit[% conversion.id %]">
+            <form action="[% conversion.update_url %]" method="post" id="update-conversion-to-unit-[% conversion.id %]">
                 <input type="number" name="factor" value="[% conversion.factor %]" step="any" class="form-control form-control-sm" style="width: 150px;">
             </form>
         [% ELSE;
@@ -62,13 +67,23 @@ END %]
             <i><a href="[% conversion.url %]">[% conversion.long_name | html %]</a></i>
         </div>
         <div class="d-flex align-items-center gap-2" style="width: fit-content;">
-        [% IF conversion.update_url %]
-            <button type="submit" form="update_conversion_to_unit[% conversion.id %]" class="btn btn-primary btn-sm">Update</button>
-        [% END %]
+        [% IF conversion.update_url;
+            button( {
+                text => 'Update',
+                button_classes => 'btn-sm',
+                attrs => {
+                    form => 'update-conversion-to-unit-' _ conversion.id,
+                },
+            } );
+         END;
 
-        [% IF conversion.delete_url %]
+        IF conversion.delete_url %]
             <form action="[% conversion.delete_url %]" method="post">
-                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                [% button( {
+                    text => 'Delete',
+                    variant => 'danger',
+                    button_classes => 'btn-sm',
+                } ) %]
             </form>
         [% END %]
     [% ELSE %]
