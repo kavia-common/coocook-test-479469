@@ -8,5 +8,13 @@ const setDuplicateFormValues = (actionURL, name) => {
     recipeNameBodyElement.textContent = name;
 }
 
-document.getElementById("duplicate-recipe-modal").addEventListener("shown.bs.modal", () => document.getElementById("new-name").focus());
-document.getElementById("create-recipe-modal").addEventListener("shown.bs.modal", () => document.getElementById("create-name").focus());
+document
+    .getElementById("duplicate-recipe-modal")
+    .addEventListener("shown.bs.modal", () =>
+        document.getElementById("new-name").focus()
+    );
+document
+    .getElementById("create-recipe-modal")
+    .addEventListener("shown.bs.modal", () =>
+        document.getElementById("create-name").focus()
+    );
