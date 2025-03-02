@@ -14,7 +14,10 @@
                 <input type="email" name="email" id="email" value="[% email | html %]" placeholder="email address" class="form-control">
                 <label for="email">Email address</label>
             </div>
-            <input type="submit" value="Send recovery link" class="btn btn-primary">
+
+            [% button( {
+                text => 'Send recovery link',
+            } ) %]
         </form>
     </div>
 </div>

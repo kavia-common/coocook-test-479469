@@ -1,13 +1,23 @@
 [% escape_title( 'User', user_object.display_name ) %]
 
 <p>
-    [% IF my_settings_url %]
-    <a href="[% my_settings_url %]" class="btn btn-outline-primary"><i class="material-icons">edit</i> Edit your profile</a>
-    [% END %]
+    [% IF my_settings_url;
+        button( {
+            text => 'Edit your profile',
+            icon => 'edit',
+            variant => 'outline-primary',
+            href => my_settings_url,
+        } );
+    END %]
 
-    [% IF profile_admin_url %]
-    <a href="[% profile_admin_url %]" class="btn btn-outline-secondary"><i class="material-icons">supervisor_account</i> View profile as admin</a>
-    [% END %]
+    [% IF profile_admin_url;
+        button( {
+            text => 'View profile as admin',
+            icon => 'supervisor_account',
+            variant => 'outline-secondary',
+            href => profile_admin_url,
+        } );
+    END %]
 </p>
 
 <p class="text-muted small">Registered: [% display_date(user_object.created) %]</p>
