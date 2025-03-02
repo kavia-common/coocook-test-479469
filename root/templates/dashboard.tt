@@ -16,7 +16,9 @@
                 <label for="is_private" [% 'style="color:grey" title="your account may not create private projects"' UNLESS can_create_private_project %] class="form-check-label"><i class="material-icons md-18">lock</i> private</label>
             </div>
             <div class="col-auto">
-                <input type="submit" value="Create project" class="btn btn-primary">
+                [% button( {
+                    text => 'Create project',
+                } ) %]
             </div>
         </div>
     </div>
