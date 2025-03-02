@@ -5,19 +5,21 @@ js.push('/lib/zxcvbn.js');
 %]
 
 [% IF confirm_email_change_url %]
-<div class="message message-info">
-    <form method="post" action="[% confirm_email_change_url %]" name="confirm_email_change">
-    <div>
-        You can confirm to change your email address to
-        <strong>[% user.new_email_fc | html %]</strong>
-        <input type="submit" value="Confirm email change" class="btn btn-primary">
-    </div>
-    </form>
-</div>
+<form class="alert alert-info" method="post" action="[% confirm_email_change_url %]" name="confirm_email_change">
+    You can confirm to change your email address to
+    <strong>[% user.new_email_fc | html %]</strong>
+    [% button( {
+        text => 'Confirm email change',
+    } ) %]
+</form>
 [% END %]
 
 <p>
-    <a href="[% profile_url %]" class="btn btn-outline-primary">View your profile</a>
+    [% button( {
+        text => 'View your profile',
+        variant => 'outline-primary',
+        href => profile_url,
+    } ) %]
 </p>
 
 <div class="row g-3">
@@ -41,7 +43,9 @@ js.push('/lib/zxcvbn.js');
                         <input id="display_name" class="form-control" type="text" name="display_name" value="[% user.display_name | html %]">
                         <label for="display_name">Display name</label>
                     </div>
-                    <input type="submit" value="Change display name" class="btn btn-primary">
+                    [% button( {
+                        text => 'Change display name',
+                    } ) %]
                 </form>
             </div>
         </div>
@@ -67,7 +71,10 @@ js.push('/lib/zxcvbn.js');
                         <label for="password-2">Confirm new password</label>
                         <span id="comparator"></span>
                     </div>
-                    <input type="submit" value="Change password" class="btn btn-primary mb-2">
+                    [% button( {
+                        text => 'Change password',
+                        button_classes => 'mb-2',
+                    } ) %]
                 </form>
                 <div>
                     If you don’t know your current password anymore, you can
@@ -90,12 +97,12 @@ js.push('/lib/zxcvbn.js');
                 </div>
 
                 [% IF user.new_email_fc %]
-                <form method="post" action="[% cancel_email_change_url %]" name="cancel_email_change">
-                    <div class="mb-2">
-                        You’ve requested change to <strong>[% user.new_email_fc | html %]</strong>
-                        at [% display_datetime(user.token_created, {short=>1}) %] UTC
-                        <input type="submit" value="Cancel" class="btn btn-primary">
-                    </div>
+                <form class="mb-2" method="post" action="[% cancel_email_change_url %]" name="cancel_email_change">
+                    You’ve requested change to <strong>[% user.new_email_fc | html %]</strong>
+                    at [% display_datetime(user.token_created, {short=>1}) %] UTC
+                    [% button( {
+                        text => 'Cancel',
+                    } ) %]
                 </form>
                 [% END %]
 
@@ -105,7 +112,9 @@ js.push('/lib/zxcvbn.js');
                         <label for="email">New email address</label>
                     </div>
                     <div class="mb-2">
-                        <input type="submit" value="Change email address" class="btn btn-primary">
+                        [% button( {
+                            text => 'Change email address',
+                        } ) %]
                     </div>
                 </form>
 
