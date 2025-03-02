@@ -4,12 +4,25 @@ js_push_template_path();
 
 new = BLOCK %]
 <p>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#create-recipe-modal" title="Add new recipe">
-        <i class="material-icons">add</i> New recipe
-    </button>
-    <a class="btn btn-secondary" href="[% import_recipe_url %]" title="Import recipe">
-        <i class="material-icons">east</i>&thinsp;Import recipe
-    </a>
+[%
+    tooltip_button( {
+        icon => 'add',
+        text => 'New recipe',
+        tooltip => { content => 'Add new recipe' },
+        attrs => {
+            'data-bs-toggle' => 'modal',
+            'data-bs-target' => '#create-recipe-modal',
+        },
+    } );
+
+    tooltip_button( {
+        icon => 'east',
+        text => 'Import recipe',
+        variant => 'secondary',
+        href => import_recipe_url,
+        tooltip => { content => 'Import recipe' },
+    } );
+%]
 </p>
 [% END; new %]
 
@@ -32,13 +45,30 @@ new = BLOCK %]
             </td>
             <td>
                 <div class="d-flex gap-2 action-btn">
-                    <button onclick="setDuplicateFormValues('[% recipe.duplicate_url %]', '[% recipe.name %]');" class="btn btn-outline-dark btn-sm btn-quad" data-bs-toggle="modal" data-bs-target="#duplicate-recipe-modal" data-bs-toggle="tooltip" data-bs-placement="top" title='Duplicate [% recipe.name %]'>
-                        <i class="material-icons">file_copy</i>
-                    </button>
+                    [%
+                        recipe_name = recipe.name | html;
+                        tooltip_button( {
+                            icon => 'file_copy',
+                            variant => 'outline-dark',
+                            tooltip => { content => 'Duplicate &quot;' _ recipe_name _ '&quot;' },
+                            attrs => {
+                                'data-name' => recipe_name,
+                                'data-url' => recipe.duplicate_url,
+                                'data-bs-toggle' => 'modal',
+                                'data-bs-target' => '#duplicate-recipe-modal',
+                            },
+                            button_classes => 'btn-sm duplicate-trigger',
+                        } )
+                    %]
                     <form class="inline" method="post" action="[% recipe.delete_url %]">
-                        <button class="btn btn-outline-danger btn-sm btn-quad" type="submit" value="Delete">
-                            <i class="material-icons">delete_forever</i>
-                        </button>
+                        [% button( {
+                            icon => 'delete_forever',
+                            variant => 'outline-danger',
+                            attrs => {
+                                type => 'submit',
+                            },
+                            button_classes => 'btn-sm',
+                        } ) %]
                     </form>
                 </div>
             </td>

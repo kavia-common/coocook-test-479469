@@ -10,22 +10,50 @@ IF import_url %]<form id="import" method="get" action="[% import_url %]"></form>
 <div class="my-3">
     <div class="row gy-2">
         <div class="btn-group offset-xxl-3 col-xxl-3 col-md-4 col-sm-6">
-            <button type="button" class="btn btn-primary dropdown-toggle[% dishes.size == 0 ? " disabled" : "" %]" data-bs-toggle="collapse" data-bs-target="#usage" aria-expanded="false" aria-controls="usage">
-                Used in <span class="badge bg-light text-dark">[% dishes.size %]</span> dish[% dishes.size != 1 ? "es" : "" %]
-            </button>
+            [%
+                button_label = 'Used in <span class="badge bg-light text-dark">' _ dishes.size _ '</span> dish' _ (dishes.size != 1 ? 'es' : '');
+                button( {
+                    text => button_label,
+                    attrs => {
+                        'data-bs-toggle' => 'collapse',
+                        'data-bs-target' => '#usage',
+                        'aria-expanded'  => 'false',
+                        'aria-controls'  => 'usage',
+                    },
+                    button_classes => 'dropdown-toggle align-items-center',
+                    disabled => dishes.size == 0,
+                } )
+            %]
         </div>
         [% IF public_url %]
-        <a class="btn-group text-decoration-none col-xxl-3 col-md-4 col-sm-6" href="[% public_url %]">
-            <button class="btn btn-secondary">Share link</button>
-        </a>
-        [% END;
-        IF import_url %]
         <div class="btn-group col-xxl-3 col-md-4 col-sm-6">
-            <button type="submit" class="btn btn-secondary" form="import" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Import this recipe into another one of your projects">
-                Import into another project&thinsp;<i class="material-icons ">east</i>
-            </button>
+            [% button( {
+                text => 'Share link',
+                href => public_url,
+                variant => 'secondary',
+                attrs => {
+                    'data-bs-toggle' => 'collapse',
+                    'data-bs-target' => '#usage',
+                    'aria-expanded'  => 'false',
+                    'aria-controls'  => 'usage',
+                },
+            } ) %]
         </div>
-        [% END %]
+        [% END;
+        IF import_url;
+            tooltip_button( {
+                variant => 'secondary',
+                text => 'Import into another project',
+                icon => 'east',
+                icon_after_text => 1,
+                tooltip => { content => 'Import this recipe into another one of your projects' },
+                attrs => {
+                    type =>'submit',
+                    form => 'import',
+                },
+                container_classes => 'btn-group col-xxl-3 col-md-4 col-sm-6',
+            } );
+        END %]
     </div>
 
     [% IF dishes.size > 0 %]
@@ -86,7 +114,12 @@ IF import_url %]<form id="import" method="get" action="[% import_url %]"></form>
             </div>
         </div>
         <div class="text-end">
-            <button type="submit" class="btn btn-primary">Update Recipe</button>
+            [% button( {
+                text => 'Update recipe',
+                attrs => {
+                    type => 'submit',
+                },
+            } ) %]
         </div>
     </div>
 </div>

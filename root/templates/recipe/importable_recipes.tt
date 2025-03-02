@@ -13,9 +13,17 @@
         </div>
         [% IF recipe.import_url %]
         <form method="get" action="[% recipe.import_url %]" class="action-btn">
-            <button type="submit" title="Import this recipe into project &quot;[% project.name | html %]&quot;" class="btn btn-primary">
-                <i class="material-icons">east</i>&thinsp;Import
-            </button>
+        [%
+            project_name = project.name | html;
+            tooltip_button( {
+                text => 'Import',
+                icon => 'east',
+                tooltip => { content => 'Import this recipe into project &quot;' _  project_name _ '&quot;' },
+                attrs => {
+                    type => 'submit',
+                },
+            } )
+        %]
         </form>
         [% END %]
     </li>
