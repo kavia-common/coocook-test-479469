@@ -5,57 +5,186 @@ use DateTime;
 use lib 't/lib';
 use Test::Coocook;
 
-plan(17);
+plan(16);
 
 my $t = Test::Coocook->new();
 
 $t->get_ok('/');
 $t->login_ok( 'john_doe', 'P@ssw0rd' );
 
-ok $t->post('/project/1/Test-Project/move_meal_dish'), "empty formdata request";
-$t->status_is(400);
+subtest "move_meal_dish empty formdata request" => sub {
+    ok $t->post('/project/1/Test-Project/move_meal_dish'), "empty formdata request";
+    $t->status_is(400);
+};
 
-ok $t->post_json( '/project/1/Test-Project/move_meal_dish', {} ), "empty JSON request";
-$t->status_is(400);
+subtest "move_meal_dish empty JSON request" => sub {
+    ok $t->post_json( '/project/1/Test-Project/move_meal_dish', {} ), "empty JSON request";
+    $t->status_is(400);
+};
 
-ok $t->post_json(
-    'https://localhost/project/1/Test-Project/move_meal_dish',
-    {
-        direction   => 'under',
-        source_path => {
-            date      => '2000-01-01',
-            meal_id   => 1,
-            dish_id   => 1,
-            item_type => 'dish',
-            type      => 'elem',
-        },
-        target_path => {
-            date      => '2000-01-02',
-            meal_id   => 2,
-            dish_id   => 2,
-            item_type => 'dish',
-            type      => 'elem',
-        },
-    }
-);
-$t->status_is(200);
-$t->json_is(
-    {
-        id                 => 1,
-        meal_id            => 2,
-        from_recipe_id     => undef,
-        prepare_at_meal_id => undef,
-        position           => 2,
-        date               => '2000-01-02',
-        servings           => 4,
-        name               => L(),
-        comment            => L(),
-        description        => L(),
-        preparation        => '',
-        update_url         => 'https://localhost/project/1/Test-Project/dish/1/update',
-        delete_url         => 'https://localhost/project/1/Test-Project/dish/1/delete',
-    }
-);
+subtest "move_meal_dish dish under dish in same meal" => sub {
+    ok $t->post_json(
+        'https://localhost/project/1/Test-Project/move_meal_dish',
+        {
+            direction   => 'under',
+            source_path => {
+                date      => '2000-01-01',
+                meal_id   => 1,
+                dish_id   => 1,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+            target_path => {
+                date      => '2000-01-01',
+                meal_id   => 1,
+                dish_id   => 4,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+        }
+    );
+    $t->status_is(200);
+    $t->json_is(
+        {
+            id                 => 1,
+            meal_id            => 1,
+            from_recipe_id     => undef,
+            prepare_at_meal_id => undef,
+            position           => 2,
+            date               => '2000-01-01',
+            servings           => 4,
+            name               => L(),
+            comment            => L(),
+            description        => L(),
+            preparation        => '',
+            update_url         => 'https://localhost/project/1/Test-Project/dish/1/update',
+            delete_url         => 'https://localhost/project/1/Test-Project/dish/1/delete',
+        }
+    );
+};
+
+subtest "move_meal_dish dish over dish in same meal" => sub {
+    ok $t->post_json(
+        'https://localhost/project/1/Test-Project/move_meal_dish',
+        {
+            direction   => 'over',
+            source_path => {
+                date      => '2000-01-01',
+                meal_id   => 1,
+                dish_id   => 1,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+            target_path => {
+                date      => '2000-01-01',
+                meal_id   => 1,
+                dish_id   => 4,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+        }
+    );
+    $t->status_is(200);
+    $t->json_is(
+        {
+            id                 => 1,
+            meal_id            => 1,
+            from_recipe_id     => undef,
+            prepare_at_meal_id => undef,
+            position           => 1,
+            date               => '2000-01-01',
+            servings           => 4,
+            name               => L(),
+            comment            => L(),
+            description        => L(),
+            preparation        => '',
+            update_url         => 'https://localhost/project/1/Test-Project/dish/1/update',
+            delete_url         => 'https://localhost/project/1/Test-Project/dish/1/delete',
+        }
+    );
+};
+
+subtest "move_meal_dish dish under dish in different meal" => sub {
+    ok $t->post_json(
+        'https://localhost/project/1/Test-Project/move_meal_dish',
+        {
+            direction   => 'under',
+            source_path => {
+                date      => '2000-01-01',
+                meal_id   => 1,
+                dish_id   => 1,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+            target_path => {
+                date      => '2000-01-02',
+                meal_id   => 2,
+                dish_id   => 2,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+        }
+    );
+    $t->status_is(200);
+    $t->json_is(
+        {
+            id                 => 1,
+            meal_id            => 2,
+            from_recipe_id     => undef,
+            prepare_at_meal_id => undef,
+            position           => 3,
+            date               => '2000-01-02',
+            servings           => 4,
+            name               => L(),
+            comment            => L(),
+            description        => L(),
+            preparation        => '',
+            update_url         => 'https://localhost/project/1/Test-Project/dish/1/update',
+            delete_url         => 'https://localhost/project/1/Test-Project/dish/1/delete',
+        }
+    );
+};
+
+subtest "move_meal_dish dish over dish in different meal" => sub {
+    ok $t->post_json(
+        'https://localhost/project/1/Test-Project/move_meal_dish',
+        {
+            direction   => 'over',
+            source_path => {
+                date      => '2000-01-02',
+                meal_id   => 2,
+                dish_id   => 1,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+            target_path => {
+                date      => '2000-01-01',
+                meal_id   => 1,
+                dish_id   => 4,
+                item_type => 'dish',
+                type      => 'elem',
+            },
+        }
+    );
+    $t->status_is(200);
+    $t->json_is(
+        {
+            id                 => 1,
+            meal_id            => 1,
+            from_recipe_id     => undef,
+            prepare_at_meal_id => undef,
+            position           => 1,
+            date               => '2000-01-01',
+            servings           => 4,
+            name               => L(),
+            comment            => L(),
+            description        => L(),
+            preparation        => '',
+            update_url         => 'https://localhost/project/1/Test-Project/dish/1/update',
+            delete_url         => 'https://localhost/project/1/Test-Project/dish/1/delete',
+        }
+    );
+};
 
 $t->post_ok(
     '/project/1/Test-Project/meals/create',
@@ -131,9 +260,9 @@ subtest "update mals" => sub {
             position        => 1,
             comment         => __FILE__,
             date            => '2000-01-02',
-            deletable       => T(),
-            prepared_dishes => {},
-            dishes          => {},
+            deletable       => F(),
+            prepared_dishes => hash { etc() },
+            dishes          => hash { etc() },
         }
     );
 

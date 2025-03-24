@@ -103,7 +103,8 @@ INSERT INTO "dishes"
 (id, meal_id, position, from_recipe_id,       name, servings, prepare_at_meal_id,   preparation,               description, comment) VALUES
 ( 1,       1,        1,           NULL, 'pancakes',        4,               NULL,            '', 'Make them really sweet!', 'sweet'),
 ( 2,       2,        2,              1,    'pizza',        2,               NULL,            '',                        '',      ''),
-( 3,       3,        3,           NULL,    'bread',        4,                  2, 'Bake bread!',                        '',      '');
+( 3,       3,        3,           NULL,    'bread',        4,                  2, 'Bake bread!',                        '',      ''),
+( 4,       1,        2,           NULL,   'burger',        4,               NULL,            '',                        '',      '');
 
 INSERT INTO "dish_ingredients"
 (id, position, dish_id, prepare,  value, unit_id, article_id, comment, item_id) VALUES
