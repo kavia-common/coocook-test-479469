@@ -158,7 +158,12 @@ sub move_meal_or_dish : POST Chained('/project/base') PathPart('move_meal_dish')
                 ]
             );
         }
-        $moved->move_to_group( { project_id => $project->id, date => $target->date }, $target->position );
+        my $pos_offset =
+            ( $moved->position > $target->position and $direction eq "under" ) ? 1
+          : ( $moved->position < $target->position and $direction eq "over" )  ? -1
+          :                                                                      0;
+        $moved->move_to_group( { project_id => $project->id, date => $target->date },
+            $target->position + $pos_offset );
     }
 
     $moved = $moved->for_meals_dishes_editor;
