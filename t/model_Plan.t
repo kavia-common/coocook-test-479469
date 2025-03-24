@@ -73,8 +73,24 @@ is
                         'value' => '0.5'
                     }
                 ],
+            },
+            {
+                'id'                       => 4,
+                'name'                     => 'burger',
+                'comment'                  => '',
+                'servings'                 => 4,
+                'preparation'              => '',
+                'description'              => '',
+                'has_prepared_ingredients' => F(),
+                'ingredients'              => [],
             }
         ],
+    },
+    {
+        name            => '2nd breakfast',
+        comment         => "",
+        prepared_dishes => [],
+        dishes          => [],
     }
   ],
   "day(2000-01-01)";
@@ -136,7 +152,34 @@ is my $project_plan = $plan->project($project) => array {
                         field servings           => 4;
                         end();
                     };
+                    item hash {
+                        field id                 => 4;
+                        field position           => 2;
+                        field meal_id            => 1;
+                        field meal               => hash { field id => 1; etc() };
+                        field prepare_at_meal_id => U();
+                        field from_recipe_id     => U();
+                        field name               => 'burger';
+                        field preparation        => '';
+                        field description        => '';
+                        field comment            => '';
+                        field servings           => 4;
+                        end();
+                    };
+                    end();
                 };
+                field prepared_dishes => [];
+                end();
+            };
+            item hash {
+                field id              => 10;
+                field project_id      => 1;
+                field position        => 2;
+                field date            => string '2000-01-01T00:00:00';
+                field name            => '2nd breakfast';
+                field comment         => '';
+                field deletable       => T();
+                field dishes          => [];
                 field prepared_dishes => [];
                 end();
             };
@@ -242,7 +285,8 @@ subtest "order of meals from day() and project()" => sub {
         item hash {
             field date  => string '2000-01-01T00:00:00';
             field meals => array {
-                item hash { field name => "breakfast"; etc() };
+                item hash { field name => "breakfast";     etc() };
+                item hash { field name => "2nd breakfast"; etc() };
                 end();
             };
             end();

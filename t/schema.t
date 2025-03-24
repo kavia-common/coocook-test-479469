@@ -10,7 +10,7 @@ plan(9);
 
 ok my $db = TestDB->new;
 
-is $db->count()                   => 89, "count()";
+is $db->count()                   => 91, "count()";
 is $db->count(qw< Article Unit >) => 15, "count(Article Unit)";
 
 subtest "one_row() in favor of first()" => sub {
@@ -31,7 +31,7 @@ subtest statistics => sub {
         field users           => 2;
         field organizations   => 1;
         field recipes         => 3;
-        field dishes_served   => 4 + 2 + 4;
+        field dishes_served   => 4 + 2 + 4 + 4;
         field dishes_planned  => 0;
         etc();
     };

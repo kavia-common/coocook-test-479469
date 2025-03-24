@@ -15,8 +15,8 @@ subtest inventory => sub {
 
     is $inventory => {
         articles         => 5,
-        dishes           => 3,
-        meals            => 3,
+        dishes           => 4,
+        meals            => 4,
         purchase_lists   => 2,
         recipes          => 1,
         shop_sections    => 2,
@@ -151,10 +151,10 @@ subtest find_or_create_tags_from_names => sub {
 
 subtest dishes => sub {
     isa_ok my $dishes = $project->dishes => 'Coocook::Schema::ResultSet::Dish';
-    is $dishes->count => 3;
+    is $dishes->count => 4;
 };
 
 subtest items => sub {
     isa_ok my $meals = $project->meals => 'Coocook::Schema::ResultSet::Meal';
-    is $meals->count => 3;
+    is $meals->count => 4;
 };
