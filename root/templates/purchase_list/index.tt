@@ -94,7 +94,7 @@ BLOCK new_list %]
                         disabled => !purchase_list.delete_url || (purchase_lists.size > 1 && purchase_list.is_default),
                         icon => 'delete_forever',
                         tooltip => {
-                            content => purchase_lists.size > 1 && purchase_list.is_default ? 'Can’t delete default purchase list' : 'Delete purchase list',
+                            content => purchase_lists.size > 1 && purchase_list.is_default ? "Can’t delete default purchase list" : "Delete purchase list",
                             line_through => purchase_lists.size > 1 && purchase_list.is_default ? 0 : 1,
                         },
                         attrs => is_in_use ? {
