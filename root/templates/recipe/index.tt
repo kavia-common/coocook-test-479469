@@ -5,7 +5,7 @@ js_push_template_path();
 new = BLOCK %]
 <p>
 [%
-    tooltip_button( {
+    button( {
         icon => 'add',
         text => 'New recipe',
         tooltip => { content => 'Add new recipe' },
@@ -15,7 +15,7 @@ new = BLOCK %]
         },
     } );
 
-    tooltip_button( {
+    button( {
         icon => 'east',
         text => 'Import recipe',
         variant => 'secondary',
@@ -47,7 +47,7 @@ new = BLOCK %]
                 <div class="d-flex gap-2 action-btn">
                     [%
                         recipe_name = recipe.name | html;
-                        tooltip_button( {
+                        button( {
                             icon => 'file_copy',
                             variant => 'outline-dark',
                             tooltip => { content => 'Duplicate &quot;' _ recipe_name _ '&quot;' },

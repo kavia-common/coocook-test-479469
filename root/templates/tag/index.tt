@@ -36,7 +36,7 @@ FOR group IN groups %]
         [%
             group_name = group.name | html;
             group_comment = group.comment | html;
-            tooltip_button( {
+            button( {
                 variant => 'outline-dark',
                 icon => 'add',
                 tooltip => {
@@ -50,7 +50,7 @@ FOR group IN groups %]
                 },
                 button_classes => 'btn-sm atg',
             } );
-            tooltip_button( {
+            button( {
                 variant => 'outline-dark',
                 icon => 'edit',
                 tooltip => {
@@ -67,7 +67,7 @@ FOR group IN groups %]
             } )
         %]
             <form method="post" action="[% group.delete_url %]">
-                [% tooltip_button( {
+                [% button( {
                     variant => 'outline-danger',
                     icon => 'delete',
                     disabled => group.tags.size,

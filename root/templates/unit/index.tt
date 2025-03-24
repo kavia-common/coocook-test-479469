@@ -51,7 +51,7 @@ new = BLOCK %]
         IF loop.first %]
             <td rowspan="[% unit.conversions.size %]">
                 <form action="[% unit.delete_url %]" method="post" class="sticky-top sticky-stacked bg-white action-btn" style="z-index:1010;">
-                    [% tooltip_button( {
+                    [% button( {
                         icon => 'delete',
                         variant => 'outline-danger',
                         disabled => !unit.delete_url,

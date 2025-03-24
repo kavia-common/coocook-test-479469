@@ -48,7 +48,7 @@
                                 <input id="total" class="form-control" type="number" min="0" step="any" name="total" list="values-[% loop.count %]" value="[% item.total %]">
                                 <span class="input-group-text">[% display_unit( item.unit, {html=>1} ) %]</span>
                             </div>
-                            [% tooltip_button( {
+                            [% button( {
                                 variant => 'outline-primary',
                                 icon => 'done',
                                 tooltip => {
@@ -71,7 +71,7 @@
                         <div class="d-flex flex-wrap justify-content-end border border-secondary rounded my-1 w-100 gap-1 p-1 pl-form" style="cursor: default;" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Click on one of the units, to convert the displayed value to this unit">
                         [% FOREACH unit IN item.convertible_into %]
                             <form method="post" action="[% unit.convert_url %]">
-                                [% tooltip_button( {
+                                [% button( {
                                     variant => 'outline-secondary',
                                     text => display_value_unit(unit.total, unit, {html=>1}),
                                     tooltip => {
@@ -145,7 +145,7 @@
                     <td class="text-center">
                         [% IF item.update_offset_url %]
                         <form name="remove-offset" method="post" action="[% item.update_offset_url %]" class="action-btn">
-                            [% tooltip_button( {
+                            [% button( {
                                 variant => 'outline-danger',
                                 icon => 'undo',
                                 tooltip => {

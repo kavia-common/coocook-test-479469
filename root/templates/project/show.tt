@@ -58,7 +58,7 @@ IF project.archived;
 <h2 class="display-3">[% project.name | html %]</h2>
 
 <div class="my-3 d-flex gap-1 no-print">
-    [% tooltip_button( {
+    [% button( {
         icon => 'print',
         tooltip => { content => 'Print' },
         attrs => { onclick => 'print()' },
@@ -77,7 +77,7 @@ IF project.archived;
         <th scope="col">Meal</th>
         <th scope="col">Dishes</th>
         <th class="no-print">
-            [% tooltip_button( {
+            [% button( {
                 variant => 'outline-primary',
                 icon => 'add',
                 tooltip => { content => 'Add extra column' },

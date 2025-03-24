@@ -15,7 +15,7 @@
         <form method="get" action="[% recipe.import_url %]" class="action-btn">
         [%
             project_name = project.name | html;
-            tooltip_button( {
+            button( {
                 text => 'Import',
                 icon => 'east',
                 tooltip => { content => 'Import this recipe into project &quot;' _  project_name _ '&quot;' },

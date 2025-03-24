@@ -23,7 +23,7 @@ END %]
 </div>
 [% IF item.import_url %]
 <form method="get" action="[% item.import_url %]" class="action-btn">
-    [% tooltip_button( {
+    [% button( {
         icon => 'east',
         text => 'Import',
         tooltip => {

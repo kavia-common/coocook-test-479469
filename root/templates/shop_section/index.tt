@@ -5,7 +5,7 @@ js_push_template_path();
 BLOCK new_section %]
 <tr>
     <td colspan="3">
-        [% tooltip_button( {
+        [% button( {
             variant => 'outline-primary',
             icon => 'add',
             tooltip => {
@@ -40,7 +40,7 @@ BLOCK new_section %]
                 <div class="d-flex gap-1 action-btn">
                     [%
                         section_name = section.name | html;
-                        tooltip_button( {
+                        button( {
                             variant => 'outline-dark',
                             icon => 'edit',
                             tooltip => { content => 'Rename shop section', line_through => 1 },
@@ -54,7 +54,7 @@ BLOCK new_section %]
                         } )
                     %]
                     <form action="[% section.delete_url %]" method="post">
-                        [% tooltip_button( {
+                        [% button( {
                             variant => 'outline-danger',
                             icon => 'delete_forever',
                             disabled => !section.delete_url,

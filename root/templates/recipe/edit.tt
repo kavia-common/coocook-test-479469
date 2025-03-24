@@ -41,7 +41,7 @@ IF import_url %]<form id="import" method="get" action="[% import_url %]"></form>
         </div>
         [% END;
         IF import_url;
-            tooltip_button( {
+            button( {
                 variant => 'secondary',
                 text => 'Import into another project',
                 icon => 'east',

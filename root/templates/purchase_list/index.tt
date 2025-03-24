@@ -5,7 +5,7 @@ js_push_template_path();
 BLOCK new_list %]
 <tr>
     <td colspan="5">
-        [% tooltip_button( {
+        [% button( {
             variant => 'outline-primary',
             icon => 'add',
             disabled => !create_url,
@@ -53,7 +53,7 @@ BLOCK new_list %]
             <td>[% purchase_list.ingredients_count %]</td>
             <td>
                 <div class="d-flex justify-content-between action-btn">
-                    [% tooltip_button( {
+                    [% button( {
                         variant => 'outline-dark',
                         disabled => !purchase_list.update_url,
                         icon => 'edit',
@@ -69,7 +69,7 @@ BLOCK new_list %]
 
                     IF purchase_lists.size > 1 %]
                     <form action="[% purchase_list.make_default_url %]" method="post">
-                        [% tooltip_button( {
+                        [% button( {
                             variant => 'outline-dark',
                             disabled => !purchase_list.make_default_url,
                             icon => 'shopping_cart_checkout',
@@ -88,7 +88,7 @@ BLOCK new_list %]
                     button_classes = [ 'btn-sm' ];
                     button_classes.push('delete-trigger') IF is_in_use;
 
-                    tooltip_button( {
+                    button( {
                         button_classes => button_classes,
                         variant => 'outline-danger',
                         disabled => !purchase_list.delete_url || (purchase_lists.size > 1 && purchase_list.is_default),

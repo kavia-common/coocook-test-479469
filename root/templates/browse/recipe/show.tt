@@ -3,7 +3,7 @@
 js_push_template_path();
 css.push('/css/print.css') %]
 
-[% tooltip_button( {
+[% button( {
     icon => 'print',
     tooltip => { content => 'Print' },
     attrs => { onclick => 'print()' },
@@ -22,7 +22,7 @@ css.push('/css/print.css') %]
         </p>
     [% IF import_url %]
         <form method="get" action="[% import_url %]" class="no-print">
-            [% tooltip_button( {
+            [% button( {
                 icon => 'east',
                 text => 'Import',
                 tooltip => {

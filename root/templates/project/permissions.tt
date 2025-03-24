@@ -34,7 +34,7 @@ has_admin = 0 %]
                             <option value="[% role %]" [% 'selected' IF permission.role == role %]>[% role %]</option>
                         [% END %]
                         </select>
-                        [% tooltip_button( {
+                        [% button( {
                             icon => 'check',
                             tooltip => { content => 'Save' },
                             attrs => {
@@ -52,7 +52,7 @@ has_admin = 0 %]
                 <div class="d-flex gap-1 align-items-center justify-content-end action-btn">
                 [% IF permission.make_owner_url %]
                     <form method="post" action="[% permission.make_owner_url %]" class="inline">
-                        [% tooltip_button( {
+                        [% button( {
                             variant => 'outline-primary',
                             icon => 'transfer_within_a_station',
                             tooltip => { content => 'Transfer ownership' },
@@ -65,7 +65,7 @@ has_admin = 0 %]
                 [% END;
                 IF permission.revoke_url %]
                     <form method="post" action="[% permission.revoke_url %]" class="inline">
-                        [% tooltip_button( {
+                        [% button( {
                             variant => 'outline-danger',
                             icon => 'delete_forever',
                             tooltip => { content => 'Revoke permission' },

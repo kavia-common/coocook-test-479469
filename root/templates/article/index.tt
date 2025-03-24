@@ -50,7 +50,7 @@
             <td>
                 <form method="post" action="[% article.delete_url %]" class="action-btn">
                     [% article_name = article.name | html;
-                    tooltip_button( {
+                    button( {
                         variant => 'outline-danger',
                         icon => 'delete_forever',
                         disabled => !article.delete_url,

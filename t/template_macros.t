@@ -13,6 +13,20 @@ my $tt = Template->new(
 
 sub is_tt;    # declare name, implement below
 
+subtest button => sub {
+    is_tt '[% button({icon => "edit"}) %]', {} => <<~EOT, "with text";
+    <button class="btn btn-primary btn-square d-inline-flex justify-content-center gap-1 "><i class="material-icons">edit</i></button>
+    EOT
+
+    is_tt '[% button({text => "foo"}) %]', {} => <<~EOT, "with text";
+    <button class="btn btn-primary d-inline-flex justify-content-center gap-1 ">foo</button>
+    EOT
+
+    is_tt '[% button({text => "foo", tooltip => {content => "bar"} }) %]', {} => <<~EOT, "with tooltip";
+    <span class="" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="bar"><button class="btn btn-primary d-inline-flex justify-content-center gap-1 ">foo</button></span>
+    EOT
+};
+
 is_tt '[% display_project({name => "My Project"}) %]', {} => <<EOT, "display_project";
 <i class="material-icons md-18">lock</i>&thinsp;My Project
 EOT
@@ -80,8 +94,12 @@ sub is_tt ( $tt_code, $stash, $expected_output, $name = undef ) {
 
     $tt->process( \$tt_code, $stash, \my $output ) or die $tt->error;
 
+    $expected_output =~ m/\n\z/ and $output .= " ";    # heredocs always end with \n
+
     # TODO test HTML equivalence instead of string equivalence
-    $output =~ s/\S\K +/ /g;                            # reduce multiple spaces to one
-    $expected_output =~ m/\n\z/ and $output .= "\n";    # heredocs always end with \n
+    for ( $output, $expected_output ) {
+        s/\s+/ /gm;    # reduce multiple spaces to one (very basic normalization)
+    }
+
     is $output => $expected_output, $name;
 }

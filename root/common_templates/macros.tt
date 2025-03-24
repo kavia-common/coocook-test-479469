@@ -105,51 +105,51 @@ length=items.size ~%]
 </ul>
 [%~ END;
 
-# Arguments for button and tooltip_button
-# opts:
+# Arguments for button
 # - variant: optional, str - one of the bootstrap variants, default: primary
 # - disabled: bool, optional - triggering the "disabled" HTML attribute, default: false
 # - href: str, optional - if set the button is rendered as <a> Tag with the given href instead of <button>
 # - icon: optional, str - name of a Material Icons icon
 # - text: optional, str - label text shown on the button
-# - tooltip: hashref, required for tooltip_button - details for Bootstrap tooltip, see below
 # - attrs: optional, hashref - additional HTML attributes and values for the button element
 # - container_classes: optional, string | string[] - additional CSS classes for the outer container
 # - button_classes: optional, string | string[] - additional CSS classes for the button element itself
 # - icon_after_text: optional, bool - if true the icon is displayed after the button text
-#
-# tooltip:
-# - content: required, string - content of the tooltip, could be html markup
-# - line_through: optional, bool - when button disabled show tooltip with linethrough, default: false
-# - disabled_content: optional, string - content of the tooltip when button disabled, could be html markup
+# - tooltip: hashref, optional, ignored if subkey 'content' is not true
+#     - content: optional, string - content of the tooltip, may contain HTML markup
+#     - disabled_content: optional, string - content of the tooltip when button disabled, may contain HTML markup
+#     - line_through: optional, bool - when button disabled show tooltip with linethrough, default: false
 
 MACRO button(opts) BLOCK;
+    DEFAULT opts.variant = 'primary';
+
+    IF opts.tooltip.content;
+        IF opts.disabled;
+            tooltip_content = opts.tooltip.disabled_content || opts.tooltip.content;
+            IF opts.tooltip.line_through;
+                tooltip_content = '<span class="text-decoration-line-through">' _ tooltip_content _ '</span>';
+            END;
+        ELSE;
+            tooltip_content = opts.tooltip.content;
+        END ~%]
+
+        <span class="[% opts.container_classes.list.join(' ') %]" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="[% tooltip_content %]">
+    [%~ END;
+
     IF opts.icon;
         icon = '<i class="material-icons">' _ opts.icon _ '</i>';
     END ~%]
     <[% opts.href ? 'a' : 'button' %]
-        class="btn btn-[% opts.variant || 'primary' %] [% 'btn-square' IF !opts.text %] d-inline-flex justify-content-center gap-1 [% opts.button_classes.list.join(' ') %]"
-        [%~ ' disabled ' IF opts.disabled;
-        FOR attr IN opts.attrs;
-        attr.key %]="[% attr.value | html %]"
-        [%~ END;
-        'href="' _ opts.href _ '"' IF opts.href ~%]
+        class="btn btn-[% opts.variant %] [% 'btn-square' IF !opts.text %] d-inline-flex justify-content-center gap-1 [% opts.button_classes.list.join(' ') %]"
+        [%~ ' disabled' IF opts.disabled;
+        FOR attr IN opts.attrs %]
+            [% attr.key %]="[% attr.value | html %]"
+        %~ END;
+        IF opts.href %]
+            href="[% opts.href | html %]"
+        [%~ END ~%]
     >
-        [% icon IF !opts.icon_after_text; opts.text; icon IF opts.icon_after_text %]
+        [%~ icon IF !opts.icon_after_text; opts.text; icon IF opts.icon_after_text ~%]
     </[% opts.href ? 'a' : 'button' %]>
-[%~ END;
-
-MACRO tooltip_button(opts) BLOCK;
-    IF opts.disabled;
-        IF opts.tooltip.line_through;
-            msg = '<span class="text-decoration-line-through">' _ (opts.tooltip.disabled_content || opts.tooltip.content) _ '</span>';
-        ELSE;
-            msg = (opts.tooltip.disabled_content || opts.tooltip.content);
-        END;
-    ELSE;
-        msg = (opts.tooltip.content);
-    END ~%]
-    <span class="[% opts.container_classes.list.join(' ') %]" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="[% msg %]">
-        [% button( opts ) %]
-    </span>
-[%~ END ~%]
+    [%~ '</span>' IF tooltip_content;
+END ~%]

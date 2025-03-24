@@ -14,7 +14,7 @@ USE Markdown; %]
             <tr>
                 <td>[% faq.question_md | markdown %]</td>
                 <td class="btn-icon-1">
-                    [% tooltip_button( {
+                    [% button( {
                         icon => 'edit',
                         tooltip => {
                             content => 'Edit FAQ entry',
@@ -27,7 +27,7 @@ USE Markdown; %]
         [% END %]
             <tr>
                 <td colspan="2">
-                    [% tooltip_button( {
+                    [% button( {
                         variant => 'outline-primary',
                         icon => 'add',
                         tooltip => {

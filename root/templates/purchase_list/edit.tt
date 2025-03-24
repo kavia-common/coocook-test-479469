@@ -10,14 +10,14 @@ js_push_template_path();
 %]
 
 <div class="my-3 d-flex gap-1">
-    [% tooltip_button( {
+    [% button( {
         icon => 'print',
         tooltip => { content => 'Print' },
         attrs => { onclick => 'print()' },
     } );
 
     IF purchase_lists.size > 1;
-        tooltip_button( {
+        button( {
             disabled => 1,
             icon => 'drive_file_move',
             text => 'Move items/ingredients to other purchase list',
@@ -33,7 +33,7 @@ js_push_template_path();
         } );
     END;
 
-    tooltip_button( {
+    button( {
             disabled => 1,
             icon => 'move_to_inbox',
             text => 'Assign articles to shop section',

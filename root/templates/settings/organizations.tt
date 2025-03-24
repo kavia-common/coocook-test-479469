@@ -40,7 +40,7 @@ BLOCK user_item %]
         } ) %]
     </form>
 [% ELSE;
-    tooltip_button( {
+    button( {
         text => 'Leave organization',
         icon => 'logout',
         variant => 'outline-danger',

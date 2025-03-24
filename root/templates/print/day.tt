@@ -1,7 +1,7 @@
 [% css.push('/css/print.css') %]
 
 <div class="my-3 d-flex gap-1">
-    [% tooltip_button( {
+    [% button( {
         icon => 'print',
         tooltip => { content => 'Print' },
         attrs => { onclick => 'print()' },

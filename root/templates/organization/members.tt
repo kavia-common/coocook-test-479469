@@ -43,7 +43,7 @@ has_admin = 0 %]
                 [% IF o_u.transfer_ownership_url;
                     has_admin = 1 %]
                     <form name="transfer-ownership" method="post" action="[% o_u.transfer_ownership_url %]">
-                        [% tooltip_button( {
+                        [% button( {
                             variant => 'outline-secondary',
                             icon => 'sync_alt',
                             tooltip => {
@@ -58,7 +58,7 @@ has_admin = 0 %]
                 [% END %]
                 [% IF o_u.remove_url %]
                     <form class="ms-2" method="post" action="[% o_u.remove_url %]">
-                        [% tooltip_button( {
+                        [% button( {
                             variant => 'outline-danger',
                             icon => 'delete_forever',
                             tooltip => {
