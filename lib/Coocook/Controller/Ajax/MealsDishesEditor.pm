@@ -103,7 +103,15 @@ sub move_meal_or_dish : POST Chained('/project/base') PathPart('move_meal_dish')
     if (    $source_path->{item_type} eq 'dish'
         and $target_path->{item_type} eq 'dish' )
     {
-        $moved->move_to_group( { meal_id => $target->meal->id }, $target->position );
+        # Calculate positional offset because move_to_group() first removes the item, then inserts
+        # it at the specified position. This is only necessary if the moved item is above the target
+        # position.
+        my $pos_offset =
+            ( $moved->position > $target->position and $direction eq "under" ) ? +1
+          : ( $moved->position < $target->position and $direction eq "over" )  ? -1
+          :                                                                      0;
+
+        $moved->move_to_group( { meal_id => $target->meal->id }, $target->position + $pos_offset );
     }
     elsif ( $source_path->{item_type} eq 'dish'
         and $target_path->{item_type} eq 'meal' )
