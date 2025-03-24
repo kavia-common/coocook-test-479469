@@ -51,11 +51,12 @@ INSERT INTO "articles"
 ( 6,          2,               9,            NULL,              NULL,              NULL, 'other article',      '');
 
 INSERT INTO "meals"
-(id, project_id, position,         date,         name,                 comment) VALUES
-( 1,          1,        1, '2000-01-01',  'breakfast', 'Best meal of the day!'),
-( 2,          1,        1, '2000-01-02',      'lunch',                      ''),
-( 3,          1,        1, '2000-01-03',     'dinner',                      ''),
-( 9,          2,        1, '2000-01-01', 'other meal',                      '');
+(id, project_id, position,         date,            name,                 comment) VALUES
+( 1,          1,        1, '2000-01-01',     'breakfast', 'Best meal of the day!'),
+( 2,          1,        1, '2000-01-02',         'lunch',                      ''),
+( 3,          1,        1, '2000-01-03',        'dinner',                      ''),
+( 9,          2,        1, '2000-01-01',    'other meal',                      ''),
+( 10,         1,        2, '2000-01-01', '2nd breakfast',                      '');
 
 INSERT INTO "units"
 (id, project_id, short_name,     long_name) VALUES
