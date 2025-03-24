@@ -85,7 +85,7 @@ IF project.archived;
                     'data-bs-toggle' => 'modal',
                     'data-bs-target' => '#addCol',
                 },
-                button_classes => 'btn-sm btn-no-quad',
+                button_classes => 'btn-sm btn-no-square',
                 container_classes => 'd-grid',
             } ) %]
         </th>

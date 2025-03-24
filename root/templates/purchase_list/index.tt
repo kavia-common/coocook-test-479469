@@ -18,7 +18,7 @@ BLOCK new_list %]
                 'data-bs-target' => '#addList',
             },
             container_classes => 'd-grid',
-            button_classes => 'btn-no-quad',
+            button_classes => 'btn-no-square',
         } ) %]
     </td>
 </tr>

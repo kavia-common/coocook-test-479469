@@ -2,11 +2,11 @@
 
 <div class="d-flex align-items-center gap-3 my-3">
 [% IF previous_url %]
-    <a href="[% previous_url %]" class="btn btn-primary btn-sm btn-quad" title="Previous terms">
+    <a href="[% previous_url %]" class="btn btn-primary btn-sm btn-square" title="Previous terms">
         <i class="material-icons">chevron_left</i>
     </a>
 [% ELSE %]
-    <span class="btn btn-primary disabled btn-sm btn-quad" title="Previous terms">
+    <span class="btn btn-primary disabled btn-sm btn-square" title="Previous terms">
         <i class="material-icons">chevron_left</i>
     </span>
 [% END %]
@@ -15,11 +15,11 @@
      ' until ' _ display_date( terms.valid_until, {html=>1} ) IF terms.valid_until %]</p>
 
 [% IF next_url %]
-    <a href="[% next_url %]" class="btn btn-primary btn-sm btn-quad" title="Next terms">
+    <a href="[% next_url %]" class="btn btn-primary btn-sm btn-square" title="Next terms">
         <i class="material-icons">chevron_right</i>
     </a>
 [% ELSE %]
-    <span class="btn btn-primary disabled btn-sm btn-quad" title="Next terms">
+    <span class="btn btn-primary disabled btn-sm btn-square" title="Next terms">
         <i class="material-icons">chevron_right</i>
     </span>
 [% END %]

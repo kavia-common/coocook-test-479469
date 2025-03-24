@@ -32,7 +32,7 @@ has_admin = 0 %]
                     [% END %]
                     </select>
                     [%# We don't use the button macro here. Because when we would use the macro the styling would break %]
-                    <button class="btn btn-outline-secondary btn-sm btn-quad material-icons" type="submit" data-bs-toggle="tooltip" data-bs-title="Update role">done</button>
+                    <button class="btn btn-outline-secondary btn-sm btn-square material-icons" type="submit" data-bs-toggle="tooltip" data-bs-title="Update role">done</button>
                 </form>
             [% ELSE %]
                 <span class="px-2">[% o_u.role %]</span>

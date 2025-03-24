@@ -16,7 +16,7 @@ BLOCK new_section %]
                 'data-bs-target' => '#add-section',
             },
             container_classes => 'd-grid',
-            button_classes => 'btn-no-quad',
+            button_classes => 'btn-no-square',
         } ) %]
     </td>
 </tr>

@@ -2,10 +2,12 @@
 html_title = 'Frequently Asked Questions' %]
 
 [% IF admin_faq_url %]
-<div class="row my-3">
-    <div class="col">
-        <a class="btn btn-outline-primary" href="[% admin_faq_url %]">Edit FAQ</a>
-    </div>
+<div class="my-3">
+    [% button( {
+        text => 'Edit FAQ',
+        variant => 'outline-primary',
+        href => admin_faq_url,
+    } ) %]
 </div>
 [% END;
 

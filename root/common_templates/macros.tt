@@ -128,7 +128,7 @@ MACRO button(opts) BLOCK;
         icon = '<i class="material-icons">' _ opts.icon _ '</i>';
     END ~%]
     <[% opts.href ? 'a' : 'button' %]
-        class="btn btn-[% opts.variant || 'primary' %] [% 'btn-quad' IF !opts.text %] d-inline-flex justify-content-center gap-1 [% opts.button_classes.list.join(' ') %]"
+        class="btn btn-[% opts.variant || 'primary' %] [% 'btn-square' IF !opts.text %] d-inline-flex justify-content-center gap-1 [% opts.button_classes.list.join(' ') %]"
         [%~ ' disabled ' IF opts.disabled;
         FOR attr IN opts.attrs;
         attr.key %]="[% attr.value | html %]"
