@@ -6,15 +6,31 @@ show_donate_infobox = 0 %]
 <h2 class="display-3">[% project.name | html %]</h2>
 
 <div class="my-3 d-flex gap-1 no-print">
-    <a href="[% project_urls.edit %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Edit project">edit</a>
+    [% button( {
+        icon => 'edit',
+        href => project_urls.edit,
+        tooltip => { content => 'Edit project' },
+    } ) %]
     [% button( {
         icon => 'print',
         tooltip => { content => 'Print' },
         attrs => { onclick => 'print()' },
     } ) %]
-    <a href="[% shop_sections_url %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Shop sections">list</a>
-    <a href="[% permissions_url %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Project permissions">manage_accounts</a>
-    <a href="[% settings_url %]" class="btn btn-primary my-3 material-icons" data-bs-toggle="tooltip" data-bs-title="Project settings">settings</a>
+    [% tooltip_button( {
+        icon => 'list',
+        href => shop_sections_url,
+        tooltip => { content => 'Shop sections' },
+    } ) %]
+    [% tooltip_button( {
+        icon => 'manage_accounts',
+        href => permissions_url,
+        tooltip => { content => 'Project permissions' },
+    } ) %]
+    [% tooltip_button( {
+        icon => 'settings',
+        href => settings_url,
+        tooltip => { content => 'Project settings' },
+    } ) %]
 </div>
 
 [% IF project.archived;
