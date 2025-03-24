@@ -36,12 +36,10 @@ sub index : GET HEAD Chained('/project/submenu') PathPart('permissions') Args(0)
     }
 
     {
-        my $projects_users = $c->project->projects_users->prefetch('user');
+        my $can_transfer_ownership_to_anyone = '';
+        my $projects_users                   = $c->project->projects_users->prefetch('user');
 
         while ( my $project_user = $projects_users->next ) {
-            my $can_transfer_onership =
-              $c->has_capability( 'transfer_project_ownership', { permission => $project_user } );
-
             push @permissions, {
                 role     => $project_user->role,
                 sort_key => $project_user->user->name_fc,
@@ -49,24 +47,29 @@ sub index : GET HEAD Chained('/project/submenu') PathPart('permissions') Args(0)
                     url => $c->uri_for_action( '/user/show', [ $project_user->user->name ] ),
                 ),
 
-                edit_url =>
-                  $c->has_capability( edit_user_permission => { permission => $project_user, role => 'viewer' } )
-                ? $c->project_uri( $self->action_for('edit'), $project_user->user->name )
-                : undef,
+                edit_url => $c->project_uri_if_permitted(
+                    $self->action_for('edit'),    #perltidy
+                    { permission => $project_user, role => 'viewer' },
+                    $project_user->user->name
+                ),
 
-                make_owner_url => $can_transfer_onership
-                ? $c->project_uri( $self->action_for('make_owner'), $project_user->user->name )
-                : undef,
+                make_owner_url => my $make_owner_url = $c->project_uri_if_permitted(
+                    $self->action_for('make_owner'),
+                    { permission => $project_user },
+                    $project_user->user->name
+                ),
 
-                revoke_url => $c->has_capability( 'revoke_project_permission', { permission => $project_user } )
-                ? $c->project_uri( $self->action_for('revoke'), $project_user->user->name )
-                : undef,
+                revoke_url => $c->project_uri_if_permitted(
+                    $self->action_for('revoke'),
+                    { permission => $project_user },
+                    $project_user->user->name
+                ),
             };
 
-            if ($can_transfer_onership) {
-                $c->stash( can_transfer_ownership => 1 );
-            }
+            $make_owner_url and $can_transfer_ownership_to_anyone = 1;
         }
+
+        $c->stash( can_transfer_ownership_to_anyone => $can_transfer_ownership_to_anyone );
     }
 
     @permissions = sort { $a->{sort_key} cmp $b->{sort_key} } @permissions;

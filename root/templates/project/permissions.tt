@@ -10,7 +10,7 @@ has_admin = 0 %]
         <tr class="sticky-top">
             <th scope="col">User/Organization</th>
             <th scope="col">Role</th>
-            <th scope="col" class="[% can_transfer_ownership ? 'btn-icon-2' : 'btn-icon-1' %]"></th>
+            <th scope="col" class="[% can_transfer_ownership_to_anyone ? 'btn-icon-2' : 'btn-icon-1' %]"></th>
         </tr>
     </thead>
     <tbody>
