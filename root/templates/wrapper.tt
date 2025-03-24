@@ -57,10 +57,10 @@
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                         </div>
                         <div class="offcanvas-body justify-content-end">
-                            <ul class="d-flex flex-column flex-xl-row gap-2 p-0 m-0" id="main_nav">
+                            <ul class="d-flex flex-column flex-xl-row gap-2 p-0 m-0 w-100" id="main_nav">
                                 <li class="nav-item d-block d-xl-none"><a class="nav-link" href="[% homepage_url %]">Home</a></li>
-                                <li class="nav-item d-block"><a class="nav-link" href="[% recipes_url %]">Recipes</a></li>
-                                <li class="nav-item d-block"><a class="nav-link" href="[% projects_url %]">Projects</a></li>
+                                <li class="nav-item d-block"><a class="nav-link h-100" href="[% recipes_url %]">Recipes</a></li>
+                                <li class="nav-item d-block"><a class="nav-link h-100" href="[% projects_url %]">Projects</a></li>
 
                                 <!-- Content changes here are also needed below for the green nav bar -->
                                 <!-- Start duplicate content -->
@@ -119,7 +119,11 @@
                                 [% END %]
                                 [% IF login_url %]
                                     <hr class="d-xl-none border border-secondary">
-                                    <li class="nav-item d-none d-xl-flex"><a class="btn btn-sm nav-link dark-link" href="[% login_url %]">Sign in</a></li>
+                                    <li class="nav-item d-none d-xl-flex ms-auto">
+                                        <a class="nav-link h-100 d-flex align-items-center" style="font-size: calc(var(--bs-body-font-size) * 0.875)" href="[% login_url %]">
+                                            <span>Sign in</span>
+                                        </a>
+                                    </li>
                                     <li class="nav-item d-block d-xl-none"><a class="nav-link" href="[% login_url %]">Sign in</a></li>
                                 [% END %]
                                 [% IF register_url %]
