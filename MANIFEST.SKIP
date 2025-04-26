@@ -1,0 +1,4 @@
+### lines in this file are Perl regular expressions! ###
+
+# any hidden files/directories except named files
+^\.(*nla:perlcriticrc$|perltidyrc$)

@@ -13,6 +13,7 @@
 /.build/
 /blib/
 /Makefile
+/MANIFEST
 /MYMETA.json
 /MYMETA.json.lock
 /MYMETA.yml

@@ -1,6 +1,7 @@
 ---
 stages:
   - lint
+  - build
   - prove
 
 
@@ -49,8 +50,7 @@ lint:
     - sh -c 'git grep -Il "" | grep -v ^root/static/lib/ | while read file; do test "$( tail -c1 "$file" )" && echo "$file"; done | tee >( cat >&2 ) | [ $(wc -c) -eq 0 ]'
 
 
-.make-test:
-  stage: prove
+.with-cpan-deps:
   image: perl:$PERL_VERSION
   cache:
     key: perl-$PERL_VERSION-local-lib-shared-between-all-branches
@@ -63,6 +63,27 @@ lint:
 
     # install our dependencies
     - 'cpanm --notest --installdeps --with-configure $( [ -n "$AUTHOR_TESTING" ] && echo --with-develop --with-recommends ) .'
+
+
+build-dist:
+  extends: .with-cpan-deps
+  stage: build
+  variables:
+    PERL_VERSION: '5.40'
+  script:
+    - script/coocook_install_web_dependencies.pl
+    - perl Makefile.PL
+    - echo '^perl5/' >> MANIFEST.SKIP    # do not add locally installed CPAN dists
+    - make manifest
+    - make dist
+  artifacts:
+    paths:
+      - Coocook-*.tar.gz
+
+
+.make-test:
+  extends: .with-cpan-deps
+  stage: prove
   script:
     - perl Makefile.PL
     - make
