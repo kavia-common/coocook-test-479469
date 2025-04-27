@@ -140,6 +140,7 @@ build-image:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   script:
+    - find -name 'Coocook*'
     - /kaniko/executor
       --context     "${CI_PROJECT_DIR}"
       --build-arg   distfile=Coocook-*.tar.gz
