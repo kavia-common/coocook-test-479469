@@ -143,6 +143,6 @@ build-image:
     - find -name 'Coocook*'
     - /kaniko/executor
       --context     "${CI_PROJECT_DIR}"
-      --build-arg   distfile=Coocook-*.tar.gz
+      --build-arg   distfile="$( echo Coocook-*.tar.gz )"
       --dockerfile  "${CI_PROJECT_DIR}/Dockerfile.run"
       --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
