@@ -11,6 +11,7 @@ WriteMakefile(
     NAME         => 'Coocook',
     AUTHOR       => 'Daniel Böhmer <post@daniel-boehmer.de>',
     LICENSE      => 'AGPL_3',
+    PMLIBDIRS    => [ 'lib', 'script' ],
     VERSION_FROM => 'lib/Coocook.pm',
 );
 
