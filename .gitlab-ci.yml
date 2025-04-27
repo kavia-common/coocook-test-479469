@@ -1,7 +1,8 @@
 ---
 stages:
-  - lint
-  - build
+  - precheck
+  - dist     # TODO move below "prove"
+  - image    # TODO move below "prove"
   - prove
 
 
@@ -32,7 +33,7 @@ default:
 
 
 lint:
-  stage: lint
+  stage: precheck
   rules:    # some rule required if any other job has 'rules:'
     - *no-merge-request-pipelines
     - when: on_success    # GitLab default
@@ -63,35 +64,6 @@ lint:
 
     # install our dependencies
     - 'cpanm --notest --installdeps --with-configure $( [ -n "$AUTHOR_TESTING" ] && echo --with-develop --with-recommends ) .'
-
-
-build-dist:
-  extends: .with-cpan-deps
-  stage: build
-  variables:
-    PERL_VERSION: '5.40'
-  script:
-    - script/coocook_install_web_dependencies.pl
-    - perl Makefile.PL
-    - echo '^perl5/' >> MANIFEST.SKIP    # do not add locally installed CPAN dists
-    - make manifest
-    - make dist
-  artifacts:
-    paths:
-      - Coocook-*.tar.gz
-
-
-build-image:
-  stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug
-    entrypoint: [""]
-  script:
-    - /kaniko/executor
-      --context     "${CI_PROJECT_DIR}"
-      --build-arg   distfile=Coocook-*.tar.gz
-      --dockerfile  "${CI_PROJECT_DIR}/Dockerfile.run"
-      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
 
 
 .make-test:
@@ -144,3 +116,32 @@ perl-5.40+coverage:
     - perl Makefile.PL
     - AUTHOR_TESTING=1 cover -ignore_re ^perl5/ -ignore_re SHSchema -make 'make TEST_VERBOSE=1' -test
   coverage: '/^Total .+ (\d+\.\d+)$/'
+
+
+make-dist:
+  extends: .with-cpan-deps
+  stage: dist
+  variables:
+    PERL_VERSION: '5.40'
+  script:
+    - script/coocook_install_web_dependencies.pl
+    - perl Makefile.PL
+    - echo '^perl5/' >> MANIFEST.SKIP    # do not add locally installed CPAN dists
+    - make manifest
+    - make dist
+  artifacts:
+    paths:
+      - Coocook-*.tar.gz
+
+
+build-image:
+  stage: image
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - /kaniko/executor
+      --context     "${CI_PROJECT_DIR}"
+      --build-arg   distfile=Coocook-*.tar.gz
+      --dockerfile  "${CI_PROJECT_DIR}/Dockerfile.run"
+      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
