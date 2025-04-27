@@ -1,5 +1,6 @@
 on 'configure' => sub {
     requires "ExtUtils::MakeMaker::CPANfile";
+    requires "File::ShareDir::Install";
 };
 
 requires "perl" => "v5.34";
