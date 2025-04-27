@@ -1,0 +1,35 @@
+FROM alpine:latest
+LABEL org.opencontainers.image.authors="Daniel Böhmer <post@daniel-boehmer.de>"
+
+ARG version
+ARG distfile
+
+RUN    test -n "$version" \
+    || test -n "$distfile" \
+    || ( echo "Neither variable \$version nor \$distfile set!"; false )
+
+ENV distfile "${distfile:-Coocook-$version.tar.gz}"
+
+RUN apk update && apk add \
+    gcc \
+    libpq-dev \
+    make \
+    musl-dev \
+    openssl \
+    openssl-dev \
+    perl \
+    perl-dev \
+    perl-app-cpanminus \
+    zlib-dev \
+    && true
+
+COPY "$distfile" .
+
+RUN cpanm --notest "$distfile"
+#RUN cpanm --notest --with-recommends --with-suggests "$distfile"
+
+CMD rm -r /root/.cpanm/
+
+EXPOSE 3000
+
+CMD [ "script/coocook_server.pl", "--debug", "--restart" ]

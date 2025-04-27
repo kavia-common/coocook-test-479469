@@ -81,6 +81,19 @@ build-dist:
       - Coocook-*.tar.gz
 
 
+build-image:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  script:
+    - /kaniko/executor
+      --context     "${CI_PROJECT_DIR}"
+      --build-arg   distfile=Coocook-*.tar.gz
+      --dockerfile  "${CI_PROJECT_DIR}/Dockerfile.run"
+      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+
+
 .make-test:
   extends: .with-cpan-deps
   stage: prove
