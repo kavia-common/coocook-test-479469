@@ -8,6 +8,9 @@ RUN    test -n "$version" \
     || test -n "$distfile" \
     || ( echo "Neither variable \$version nor \$distfile set!"; false )
 
+RUN addgroup -g 999 -S coocook
+RUN adduser  -u 999 -S coocook coocook
+
 ENV distfile "${distfile:-Coocook-$version.tar.gz}"
 
 RUN apk update && apk add \
@@ -37,5 +40,7 @@ CMD rm /var/cache/apk/*
 CMD rm -r /root/.cpanm/
 
 EXPOSE 3000
+
+USER coocook:coocook
 
 CMD [ "script/coocook_server.pl", "--debug", "--restart" ]
