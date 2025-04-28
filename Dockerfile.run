@@ -25,8 +25,14 @@ RUN apk update && apk add \
 
 COPY "$distfile" .
 
-RUN cpanm --notest "$distfile"
-#RUN cpanm --notest --with-recommends --with-suggests "$distfile"
+RUN cpanm \
+    --notest \
+    --with-recommends \
+    --with-suggests \
+    --without-develop \
+    "$distfile"
+
+CMD rm /var/cache/apk/*
 
 CMD rm -r /root/.cpanm/
 
