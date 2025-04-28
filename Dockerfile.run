@@ -8,6 +8,8 @@ RUN    test -n "$version" \
     || test -n "$distfile" \
     || ( echo "Neither variable \$version nor \$distfile set!"; false )
 
+RUN env
+
 RUN addgroup -g 999 -S coocook
 RUN adduser  -u 999 -S coocook coocook
 
