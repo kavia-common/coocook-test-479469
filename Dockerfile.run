@@ -43,8 +43,8 @@ RUN cpanm \
 
 CMD rm -v "$distfile"
 
-EXPOSE 3000
+EXPOSE 80
 
 USER coocook:coocook
 
-CMD [ "script/coocook_server.pl", "--debug", "--restart" ]
+CMD [ "plackup", "--port", 80, "/usr/local/share/perl5/site_perl/Coocook/coocook.psgi" ]
