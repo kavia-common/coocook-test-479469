@@ -17,14 +17,16 @@ ENV distfile "${distfile:-Coocook-$version.tar.gz}"
 
 RUN apk update && apk add \
     gcc \
-    libpq-dev \
     make \
     musl-dev \
-    openssl \
-    openssl-dev \
     perl \
     perl-dev \
     perl-app-cpanminus \
+# for DBD::Pg
+    libpq-dev \
+# for Net::SSLeay
+    openssl \
+    openssl-dev \
     zlib-dev \
     && true
 
