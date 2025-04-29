@@ -41,7 +41,7 @@ RUN cpanm \
     "$distfile" \
     && rm -r /root/.cpanm/
 
-CMD rm -v "$distfile"
+RUN rm -v "$distfile"
 
 EXPOSE 80
 
