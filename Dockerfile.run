@@ -37,6 +37,8 @@ RUN cpanm \
     --without-develop \
     "$distfile"
 
+CMD rm "$distfile"
+
 CMD rm /var/cache/apk/*
 
 CMD rm -r /root/.cpanm/
