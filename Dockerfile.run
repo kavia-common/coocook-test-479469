@@ -15,7 +15,7 @@ RUN adduser  -S coocook coocook
 
 ENV distfile "${distfile:-Coocook-$version.tar.gz}"
 
-RUN apk update && apk add \
+RUN apk add --no-cache \
     gcc \
     make \
     musl-dev \
@@ -37,13 +37,11 @@ RUN cpanm \
     --with-recommends \
     --with-suggests \
     --without-develop \
-    "$distfile"
+    --no-man-pages \
+    "$distfile" \
+    && rm -r /root/.cpanm/
 
-CMD rm "$distfile"
-
-CMD rm /var/cache/apk/*
-
-CMD rm -r /root/.cpanm/
+CMD rm -v "$distfile"
 
 EXPOSE 3000
 
