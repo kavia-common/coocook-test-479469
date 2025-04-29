@@ -10,8 +10,8 @@ RUN    test -n "$version" \
 
 RUN env
 
-RUN addgroup -g 999 -S coocook
-RUN adduser  -u 999 -S coocook coocook
+RUN addgroup -S coocook
+RUN adduser  -S coocook coocook
 
 ENV distfile "${distfile:-Coocook-$version.tar.gz}"
 
