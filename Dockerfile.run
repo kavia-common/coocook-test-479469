@@ -47,4 +47,4 @@ EXPOSE 80
 
 USER coocook:coocook
 
-CMD [ "plackup", "--port", 80, "/usr/local/share/perl5/site_perl/Coocook/coocook.psgi" ]
+CMD [ "plackup", "--port", "80", "/usr/local/share/perl5/site_perl/Coocook/coocook.psgi" ]
