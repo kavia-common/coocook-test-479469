@@ -151,15 +151,14 @@ build-image:
 test-image:
   stage: image
   needs: [build-image]
-  image: podman pull quay.io/curl/curl:latest
   services:
     - name: "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
     - name: postgres:bookworm
+  image: quay.io/curl/curl:latest
   variables:
     POSTGRES_PASSWORD: coocook    # for "postgres" setup
     PGHOST:            postgres   # for DBD::Pg
     PGUSER:            postgres
     PGPASSWORD:        coocook
-  image: quay.io/curl/curl:latest
   script:
     - curl http://coocook/
