@@ -21,7 +21,7 @@ RUN apk add --no-cache \
     musl-dev \
     perl \
     perl-dev \
-    perl-app-cpanminus \
+    perl-app-cpm \
 # for DBD::Pg
     libpq-dev \
 # for Net::SSLeay
@@ -32,14 +32,16 @@ RUN apk add --no-cache \
 
 COPY "$distfile" .
 
-RUN cpanm \
-    --notest \
+RUN cpm install \
+    --global \
+    --no-test \
+    --show-build-log-on-failure \
     --with-recommends \
     --with-suggests \
     --without-develop \
-    --no-man-pages \
+    --without-test \
     "$distfile" \
-    && rm -r /root/.cpanm/
+    && rm -r /root/.perl-cpm/
 
 RUN rm -v "$distfile"
 
