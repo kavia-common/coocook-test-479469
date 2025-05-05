@@ -55,15 +55,15 @@ lint:
   image: perl:$PERL_VERSION
   cache:
     key: perl-$PERL_VERSION-local-lib-shared-between-all-branches
-    paths: [perl5/]
+    paths: [local/]
     unprotect: true    # share between protected/unprotected branches
   before_script:
     # install and activate local::lib, possibly also install Devel::Cover
-    - 'PERL5LIB=perl5/lib/perl5/ cpanm --notest --local-lib perl5/ local::lib $( [ -n "$INSTALL_DEVEL_COVER" ] && echo Devel::Cover )'
-    - 'eval "$( perl -Iperl5/lib/perl5/ -Mlocal::lib=perl5/ )"'
+    - 'PERL5LIB=local/lib/perl5/ cpm install --no-test local::lib $( [ -n "$INSTALL_DEVEL_COVER" ] && echo Devel::Cover )'
+    - 'eval "$( perl -Ilocal/lib/perl5/ -Mlocal::lib=local/ )"'
 
     # install our dependencies
-    - 'cpanm --notest --installdeps --with-configure $( [ -n "$AUTHOR_TESTING" ] && echo --with-develop --with-recommends ) .'
+    - 'cpm install --no-test --with-configure $( [ -n "$AUTHOR_TESTING" ] && echo --with-develop --with-recommends )'
 
 
 .make-test:
@@ -114,7 +114,7 @@ perl-5.40+coverage:
     INSTALL_DEVEL_COVER: '1'
   script:
     - perl Makefile.PL
-    - AUTHOR_TESTING=1 cover -ignore_re ^perl5/ -ignore_re SHSchema -make 'make TEST_VERBOSE=1' -test
+    - AUTHOR_TESTING=1 cover -ignore_re ^local/ -ignore_re SHSchema -make 'make TEST_VERBOSE=1' -test
   coverage: '/^Total .+ (\d+\.\d+)$/'
 
 
@@ -126,7 +126,7 @@ make-dist:
   script:
     - script/coocook_install_web_dependencies.pl
     - perl Makefile.PL
-    - echo '^perl5/' >> MANIFEST.SKIP    # do not add locally installed CPAN dists
+    - echo '^local/' >> MANIFEST.SKIP    # do not add locally installed CPAN dists
     - make manifest
     - make dist
   artifacts:
