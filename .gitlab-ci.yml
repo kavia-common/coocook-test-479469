@@ -152,7 +152,8 @@ test-image:
   stage: image
   needs: [build-image]
   services:
-    - name: "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+    - alias: coocook
+      name: "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
     - name: postgres:bookworm
   image: quay.io/curl/curl:latest
   variables:
