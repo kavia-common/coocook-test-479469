@@ -148,8 +148,8 @@ sub delete_ingredient : POST Chained('base') PathPart('ingredients/delete')
     my $ingredient = $c->stash->{dish_or_recipe}->ingredients->find( $ajax_request->{id} )
       or $c->detach('/error/object_not_found');
 
-    if ( $ingredient->is_dish_ingredient and my $item = $ingredient->item ) {
-        $item->remove_ingredients( $c->project->unit_conversion_graph, $ingredient );
+    if ( $ingredient->is_dish_ingredient ) {
+        $ingredient->delete_update_item();
     }
     else {
         $ingredient->delete();

@@ -47,10 +47,11 @@ sub convert : POST Chained('base') Args(0) RequiresCapability('edit_project') {
 
     # can't use numerical equivalence with == because of floating point math!
     if ( $new_total <= 0 or $abs_difference > 0.0001 ) {
-        $c->detach('/error/bad_request');
+        $c->detach( '/error/bad_request',
+            ["New total doesn’t fit to conversion. Conversions might have been edited in the background."] );
     }
 
-    my $new_item = $item->change_value_offset_unit(
+    my $new_item = $item->set_value_offset_unit(
         $item->value * $factor,    #perltidy
         $item->offset * $factor,
         $unit->id

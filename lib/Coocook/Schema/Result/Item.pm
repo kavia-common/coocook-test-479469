@@ -61,62 +61,70 @@ __PACKAGE__->meta->make_immutable;
 
 =encoding utf8
 
-=head2 delta_to_value_offset($delta)
+=head2 delta_to_value_or_recalculate( $value1 => $value2, $unit1_id => $unit2_id, $ucg? )
 
-Adds a delta to the item’s value and adjusts the offset.
-The delta needs to be given in the item’s unit.
-Might delete the item if the new value will be zero.
-Does B<not> change any dish ingredients.
-Returns the C<Result::Item> object itself unless
-it was deleted (then returns nothing).
-
-=cut
-
-sub delta_to_value_offset ( $self, $delta ) {
-    return if $delta == 0;
-
-    my $value = $self->value + $delta;
-
-    return
-        $value < 0  ? croak "Delta leads to negative value"
-      : $value == 0 ? $self->delete()
-      :               $self->_set_value_offset( $delta => $value );
-}
-
-=head2 set_value_offset($value)
-
-Sets the item’s value to C<$value> and adjusts the offset.
-The new value needs to be given in the item’s unit.
-Might delete the item if the new value will be zero.
-Does B<not> change any dish ingredients.
+Calculate the difference from C<$value1 $unit1> to C<$value2 $unit2> and
+add/subtract the difference to/from the item’s value.
+If the item has a positive offset (rounding difference) and the value is increased
+or the item has a negative offset and the value is decreased,
+the offset is reduced until the difference exceeds the offset.
+If values cannot be converted to the item’s unit,
+the item’s value is recalculated from its dish ingredients instead.
+Does B<not> change any dish ingredients on its own—any modifications to the dish ingredients must be done beforehand.
+Returns the C<Item> if it still exists.
+In case of recalculation the item might get deleted.
 
 =cut
 
-sub set_value_offset ( $self, $value ) {
-    $value >= 0 or croak "Negative value";
-    my $delta = $value - $self->value;
-    return $self if $delta == 0;
-    return $self->_set_value_offset( $delta => $value );
-}
+sub delta_to_value_or_recalculate ( $self, $value1, $value2, $unit1_id, $unit2_id, $ucg = undef ) {
+    defined $value1 or croak "Value 1 must be defined";
+    defined $value2 or croak "Value 2 must be defined";
+    $unit1_id       or $unit2_id or croak "Unit 1 and 2 must not be both undefined";
+    ( $value1 == 0 or $unit1_id ) or croak "Unit for value 1 must be defined";
+    ( $value2 == 0 or $unit2_id ) or croak "Unit for value 2 must be defined";
 
-sub _set_value_offset ( $self, $delta, $value ) {    # TODO order of methods in this file
-    $self->set_column( value => $value );
-
-    my $offset = $self->offset;
-
-    if (   ( $delta < 0 and $offset < 0 )
-        or ( $delta > 0 and $offset > 0 ) )    # both are negative or both positive
+    if (   ( $value1 and $unit1_id != $self->unit_id )
+        or ( $value2 and $unit2_id != $self->unit_id ) )
     {
-        if ( abs($delta) <= abs($offset) ) {    # fill up offset if possible
-            $offset -= $delta;
-            return $self->update( { offset => $offset } );
+        $ucg ||= $self->purchase_list->project->unit_conversion_graph;
+
+        my $factor1 =
+          ( $value1 and $unit1_id != $self->unit_id )
+          ? $ucg->factor_between_units( $unit1_id => $self->unit_id )
+          : 1;
+
+        my $factor2 =
+          ( $value2 and $unit2_id != $self->unit_id )
+          ? $ucg->factor_between_units( $unit2_id => $self->unit_id )
+          : 1;
+
+        if ( !$factor1 or !$factor2 ) {
+            my $factor1_2 =
+              ( $unit1_id and $unit2_id ) ? $ucg->factor_between_units( $unit1_id => $unit2_id ) : undef;
+
+            if ( $factor1_2 and $value1 * $factor1_2 == $value2 ) {
+                return $self;    # value1/2 cannot be convert to item unit but are equal
+            }
+
+            # difference cannot be converted to item's unit
+            return $self->calculate_value_from_ingredients();
         }
+
+        $value1 *= $factor1;
+        $value2 *= $factor2;
     }
 
-    $self->update( { offset => 0 } );           # otherwise clear offset
+    return $self->_delta_to_value_adjust_offset( $value2 - $value1 );
 }
 
-sub change_value_offset_unit ( $self, $value, $offset, $unit_id ) {
+=head2 set_value_offset_unit( $value, $offset, $unit_id )
+
+Set value, offset and unit_id of the item. Useful for conversion by 1 click.
+Returns the original C<Result::Item> or a different one of the original was merged into that.
+
+=cut
+
+sub set_value_offset_unit ( $self, $value, $offset, $unit_id ) {
     $self->txn_do(
         sub {
             my $existing_item = $self->result_source->resultset->find(
@@ -166,7 +174,6 @@ sub remove_ingredients ( $self, $ucg, @ingredients_to_remove ) {
     $self->txn_do(
         sub {
             my $recalculate_value;
-            my $value = $self->value;
 
             for my $ingredient (@ingredients_to_remove) {
                 $ingredient->item_id == $self->id
@@ -176,71 +183,32 @@ sub remove_ingredients ( $self, $ucg, @ingredients_to_remove ) {
 
                 next if $recalculate_value;
 
-                if ( defined( my $factor = $ucg->factor_between_units( $ingredient->unit_id => $self->unit_id ) ) )
-                {
-                    my $delta = $ingredient->value * $factor;
-                    $delta >= 0 or croak "Negative dish ingredient value";
+                if ( $ingredient->value == 0 ) {
+                    next;    # nothing to do
+                }
 
-                    if ( my $offset = $self->offset ) {
-                        if ( $offset < 0 ) {
-                            if ( -1 * $offset <= $delta ) {
-                                $offset += $delta;    # reduce negative (!) offset by delta
-                            }
-                            else {
-                                $offset = 0;
-                            }
-                        }
-                        elsif ( $self->offset > 0 ) {    # decreasing value makes positive offset invalid
-                            $self->set_column( offset => 0 );
-                        }
-                        else { die "code broken" }
+                # same unit (factor == 1) or convertible unit
+                if ( my $factor = $ucg->factor_between_units( $ingredient->unit_id => $self->unit_id ) ) {
+                    my $delta = -1 * $ingredient->value * $factor;
+
+                    if ( $self->value + $delta > 0 ) {    # new value < 0 is implausible
+                        $self->_delta_to_value_adjust_offset($delta);
+                        next;
                     }
+                }
 
-                    $value -= $delta;
-                    $value < 0 and $recalculate_value = 1;
-                }
-                else {
-                    $recalculate_value = 1;
-                }
+                $recalculate_value = 1;
             }
 
             if ($recalculate_value) {
-                $value = 0;
-                my $item_keeps_ingredients;
-
-                for my $ingredient ( $self->ingredients->all ) {    # remaining ingredients
-                    if ( defined( my $factor = $ucg->factor_between_units( $ingredient->unit_id => $self->unit_id ) ) )
-                    {
-                        $value                  += $ingredient->value * $factor;
-                        $item_keeps_ingredients  = 1;
-                    }
-                    else {                                          # ingredient is added to other/new item of same unit
-                        my $item = $self->other_items->add_or_create(
-                            {
-                                purchase_list_id => $self->purchase_list_id,
-                                article_id       => $ingredient->article_id,
-                                unit_id          => $ingredient->unit_id,
-                                value            => $ingredient->value,
-                            }
-                        );
-                        $ingredient->update( { item_id => $item->id } );
-                    }
-                }
-
-                if ($item_keeps_ingredients) {
-                    $self->set_column( offset => 0 );
-                }
-                else {
-                    $self->delete();
-                    return;
-                }
+                return $self->calculate_value_from_ingredients($ucg);
             }
             elsif ( not $self->ingredients->results_exist ) {
                 $self->delete();
                 return;
             }
 
-            return $self->update( { value => $value } );
+            return $self;
         }
     );
 }
@@ -253,27 +221,34 @@ Returns total, i.e. sum of the item's value and offset.
 
 sub total ($self) { return $self->value + $self->offset }
 
-sub update_from_ingredients ( $self, $ucg = undef ) {
+=head2 calculate_value_from_ingredients($ucg?)
+
+Updates this item’s value from its ingredients’ values. Always resets offset to zero.
+Might assign ingredients to other existing or new purchase list items if they cannot
+be converted to this item’s unit.
+Returns the C<Result::Item> itself if it still exists or an empty list
+if no ingredients remained assigned to this item and the item has been deleted.
+
+=cut
+
+sub calculate_value_from_ingredients ( $self, $ucg = undef ) {
     $self->txn_do(
         sub {
-            my $item_value           = 0;
-            my $remaining_items      = 0;
-            my @dangling_ingredients = ();
+            my $item_value            = 0;
+            my $remaining_ingredients = 0;
+            my @dangling_ingredients  = ();
 
             $ucg ||= $self->purchase_list->project->unit_conversion_graph;
 
             for my $ingredient ( $self->ingredients->all ) {
-
-                my $ingredient_value = $ingredient->value;
-
                 if ( $ingredient->value == 0 ) {
-                    $remaining_items++;
+                    $remaining_ingredients++;
                     next;
                 }
 
                 if ( my $factor = $ucg->factor_between_units( $ingredient->unit_id => $self->unit_id ) ) {
                     $item_value += $ingredient->value * $factor;
-                    $remaining_items++;
+                    $remaining_ingredients++;
                     next;
                 }
 
@@ -281,32 +256,64 @@ sub update_from_ingredients ( $self, $ucg = undef ) {
                 push @dangling_ingredients, $ingredient;
             }
 
-            if ( $remaining_items == 0 ) {
+            if (@dangling_ingredients) {
+                my @other_items = $self->other_items->all;
+
+                # add dangling ingredients existing/new items with minimal number of new items
+              INGREDIENT: for my $ingredient (@dangling_ingredients) {
+                    for my $other_item (@other_items) {
+                        if ( my $factor = $ucg->factor_between_units( $ingredient->unit_id => $other_item->unit_id ) ) {
+                            $ingredient->update( { item_id => $other_item->id } );
+                            $other_item->_delta_to_value_adjust_offset( $ingredient->value * $factor );
+                            next INGREDIENT;
+                        }
+                    }
+
+                    my $new_item = $ingredient->assign_to_purchase_list( $self->purchase_list_id, $ucg );
+                    push @other_items, $new_item;
+                }
+            }
+
+            if ($remaining_ingredients) {
+                $self->update( { value => $item_value, offset => 0 } );
+                return $self;
+            }
+            else {
                 $self->delete();
                 return;
             }
-
-            my @items;
-
-            # add dangling ingredients as new items with minimal number of new items
-          INGREDIENT: for my $ingredient (@dangling_ingredients) {
-                for my $item (@items) {
-                    if ( my $factor = $ucg->factor_between_units( $ingredient->unit_id => $item->unit_id ) ) {
-                        $ingredient->update( { item_id => $item->id } );
-                        $item->update( { value => $item->value + $ingredient->value * $factor } );
-                        last INGREDIENT;
-
-                    }
-                }
-
-                my $item = $ingredient->assign_to_purchase_list( $self->purchase_list_id );
-                push @items, $item;
-            }
-
-            $self->update( { value => $item_value, offset => 0 } );
-            return $self;
         }
     );
+}
+
+=head2 _delta_to_value_adjust_offset($delta)
+
+Adds/subtracts <$delta> to/from the item’s value and adjusts the item’s offset.
+The delta needs to be given in the item’s unit.
+Does B<not> change any dish ingredients.
+
+=cut
+
+sub _delta_to_value_adjust_offset ( $self, $delta ) {
+    return $self if $delta == 0;
+
+    my $value = $self->value + $delta;
+    $value >= 0 or croak "Delta creates negative value";
+
+    $self->set_column( value => $value );
+
+    my $offset = $self->offset;
+
+    if (   ( $delta < 0 and $offset < 0 )
+        or ( $delta > 0 and $offset > 0 ) )    # both are negative or both positive
+    {
+        if ( abs($delta) <= abs($offset) ) {    # fill up offset if possible
+            $offset -= $delta;
+            return $self->update( { offset => $offset } );
+        }
+    }
+
+    $self->update( { offset => 0 } );           # otherwise clear offset
 }
 
 1;

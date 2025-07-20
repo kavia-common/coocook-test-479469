@@ -146,7 +146,7 @@ sub move_items_ingredients ( $self, %args ) {
                   or $items{$item_id}->remove_ingredients( $args{ucg}, @$ingredients );
 
                 for my $ingredient (@$ingredients) {
-                    $ingredient->assign_to_purchase_list( $args{target_purchase_list}->id );
+                    $ingredient->assign_to_purchase_list( $args{target_purchase_list}->id, $args{ucg} );
                 }
             }
 

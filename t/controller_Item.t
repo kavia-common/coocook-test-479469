@@ -55,6 +55,24 @@ subtest "remove offset" => sub {
 };
 
 subtest "convert item" => sub {
+    $t->post('/project/1/Test-Project/items/999/convert');
+    $t->status_is(404);
+
+    $t->post( '/project/1/Test-Project/items/1/convert', { unit => 2 } );    # 'total' missing
+    $t->status_is(400);
+
+    $t->post( '/project/1/Test-Project/items/1/convert', { total => 42, unit => 999 } );
+    $t->status_is(404);
+
+    $t->post( '/project/1/Test-Project/items/1/convert', { total => 42, unit => 3 } );
+    $t->status_is(400);
+    $t->text_contains("No conversion factor");
+
+    $t->post( '/project/1/Test-Project/items/1/convert', { total => 999, unit => 2 } );
+    $t->status_is(400);
+    $t->text_contains("New total doesn’t fit to conversion");
+
+    $t->get_ok('/project/1/Test-Project/purchase_list/1');
     $t->text_contains("14.5\N{THIN SPACE}kilograms");
     $t->content_contains( my $old_value = 'value="14.5"' );
     $t->content_lacks( my $new_value    = 'value="14500"' );

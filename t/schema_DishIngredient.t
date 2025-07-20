@@ -105,15 +105,15 @@ subtest "update ingredient value" => sub {
       "exception for negative value";
 };
 
-subtest "update ingredient value and unit" => sub {
+subtest set_value_unit_update_item => sub {
     my ( $g, $kg, $l, $p ) = map { $units->find( { short_name => $_ } )->id } qw( g kg l p );
 
-    t "1g", sub { $_->set_value_unit_update_item( 2, $kg ) } => "2kg", "ingredient without item";
+    t "1g", sub { !$_->set_value_unit_update_item( 2, $kg ) } => "2kg", "ingredient without item";
 
     t "1+0kg: 1kg", sub { $_->set_value_unit_update_item( 500, $g ) } => "0.5+0kg: 500g",
       "basic item with conversion";
 
-    t "1+0kg: 1kg", sub { $_->set_value_unit_update_item( 0.5, $l ) } => "0.5+0l: 0.5l",
+    t "1+0kg: 1kg", sub { !$_->set_value_unit_update_item( 0.5, $l ) } => "0.5+0l: 0.5l",
       "basic item without conversion";
 
     t "2+0kg: 1kg 1000g", sub { $_->set_value_unit_update_item( 500, $g ) } => "1.5+0kg: 500g 1000g",
@@ -123,8 +123,8 @@ subtest "update ingredient value and unit" => sub {
       sub { $_->set_value_unit_update_item( 0.5, $l ) } => [ "1+0kg: 1000g", "0.5+0l: 0.5l" ],
       "kg to liter";
 
-    t "2+0kg: 1l 1000g",
-      sub { $_->set_value_unit_update_item( 500, $g ) } => [ "1+0kg: 1000g", "500+0g: 500g" ],
+    t "2+0kg: 1l 1000pcs",
+      sub { $_->set_value_unit_update_item( 500, $g ) } => [ "0.5+0kg: 500g", "1000+0pcs: 1000pcs" ],
       "liter to grams";
 
     t "2+0kg: 1l 1000g",
@@ -251,6 +251,10 @@ sub set_items_ingredients (@strings) {
     return @ingredients;
 }
 
+# short function name for tests on dish ingredients:
+# - sets dish ingredients to $input
+# - executes $coderef on dish ingredient(s) which must return true
+# - compares dish ingredients to $expected
 sub t ( $input, $coderef, $expected, $name = undef ) {
     local $Test::Builder::Level = $Test::Builder::Level + 1;
 
