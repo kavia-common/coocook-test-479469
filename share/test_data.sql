@@ -51,12 +51,12 @@ INSERT INTO "articles"
 ( 6,          2,               9,            NULL,              NULL,              NULL, 'other article',      '');
 
 INSERT INTO "meals"
-(id, project_id, position,         date,            name,                 comment) VALUES
-( 1,          1,        1, '2000-01-01',     'breakfast', 'Best meal of the day!'),
-( 2,          1,        1, '2000-01-02',         'lunch',                      ''),
-( 3,          1,        1, '2000-01-03',        'dinner',                      ''),
-( 9,          2,        1, '2000-01-01',    'other meal',                      ''),
-( 10,         1,        2, '2000-01-01', '2nd breakfast',                      '');
+(id, project_id, position,         date,             name,                 comment) VALUES
+( 1,          1,        1, '2000-01-01',      'breakfast', 'Best meal of the day!'),
+( 2,          1,        1, '2000-01-02',          'lunch',                      ''),
+( 3,          1,        1, '2000-01-03',         'dinner',                      ''),
+( 4,          1,        2, '2000-01-03', 'midnight snack',                      ''),
+( 9,          2,        1, '2000-01-01',     'other meal',                      '');
 
 INSERT INTO "units"
 (id, project_id, short_name,     long_name) VALUES
@@ -102,24 +102,24 @@ INSERT INTO "recipe_ingredients"
 
 INSERT INTO "dishes"
 (id, meal_id, position, from_recipe_id,       name, servings, prepare_at_meal_id,   preparation,               description, comment) VALUES
-( 1,       1,        1,           NULL, 'pancakes',        4,               NULL,            '', 'Make them really sweet!', 'sweet'),
-( 2,       2,        2,              1,    'pizza',        2,               NULL,            '',                        '',      ''),
-( 3,       3,        3,           NULL,    'bread',        4,                  2, 'Bake bread!',                        '',      ''),
-( 4,       1,        2,           NULL,   'burger',        4,               NULL,            '',                        '',      '');
+( 1,       1,        1,           NULL, 'pancakes',        2,               NULL,            '', 'Make them really sweet!', 'sweet'),
+( 2,       1,        2,           NULL,  'cerials',        2,               NULL,            '',                        '',      ''),
+( 3,       2,        2,              1,    'pizza',        4,               NULL,            '',                        '',      ''),
+( 4,       3,        3,           NULL,    'bread',        4,                  2, 'Bake bread!',                        '',      '');
 
 INSERT INTO "dish_ingredients"
 (id, position, dish_id, prepare,  value, unit_id, article_id, comment, item_id) VALUES
 ( 1,        1,       1,   FALSE,  500.0,       1,          1,      '',    NULL),
 ( 2,        2,       1,   FALSE,    5.0,       1,          2,      '',    NULL),
 ( 3,        3,       1,   FALSE,    0.5,       3,          3,      '',    NULL),
-( 4,        1,       2,   FALSE,    0.5,       2,          1,      '',    NULL),
-( 5,        2,       2,   FALSE,   0.25,       3,          3,      '',    NULL),
-( 6,        3,       2,   FALSE,   12.5,       1,          2,      '',    NULL),
-( 7,        1,       3,    TRUE,    1.0,       2,          1,      '',    NULL),
-( 8,        2,       3,    TRUE,   25.0,       1,          2,      '',    NULL),
-( 9,        3,       3,    TRUE,    1.0,       3,          3,      '',    NULL),
-(10,        4,       3,   FALSE,  500.0,       1,          4,      '',    NULL),
-(11,        5,       3,   FALSE,   12.5,       2,          1,      '',    NULL);
+( 4,        1,       3,   FALSE,    0.5,       2,          1,      '',    NULL),
+( 5,        2,       3,   FALSE,   0.25,       3,          3,      '',    NULL),
+( 6,        3,       3,   FALSE,   12.5,       1,          2,      '',    NULL),
+( 7,        1,       4,    TRUE,    1.0,       2,          1,      '',    NULL),
+( 8,        2,       4,    TRUE,   25.0,       1,          2,      '',    NULL),
+( 9,        3,       4,    TRUE,    1.0,       3,          3,      '',    NULL),
+(10,        4,       4,   FALSE,  500.0,       1,          4,      '',    NULL),
+(11,        5,       4,   FALSE,   12.5,       2,          1,      '',    NULL);
 
 INSERT INTO "purchase_lists"
 (id, project_id,          name,         date) VALUES

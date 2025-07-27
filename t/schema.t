@@ -31,7 +31,7 @@ subtest statistics => sub {
         field users           => 2;
         field organizations   => 1;
         field recipes         => 3;
-        field dishes_served   => 4 + 2 + 4 + 4;
+        field dishes_served   => 2 + 2 + 4 + 4;
         field dishes_planned  => 0;
         etc();
     };

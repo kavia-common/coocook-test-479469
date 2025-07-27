@@ -11,10 +11,10 @@ my $db = TestDB->new();
 subtest recalculate => sub {
     my $dish = $db->resultset('Dish')->find(1);
 
-    ok $dish->recalculate(6), "recalculate()";
+    ok $dish->recalculate(3), "recalculate()";
 
     $dish->discard_changes();
-    is $dish->servings => 6, "servings";
+    is $dish->servings => 3, "servings";
 
     is [ $dish->ingredients->hri->all ] => array {
         item hash { field value => 750;  field unit_id => 1; field article_id => 1; etc };

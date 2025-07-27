@@ -46,7 +46,7 @@ subtest "delete ingredients", txn_do_and_rollback $t->schema, sub {
       "item was updated";
 
     note "Deleting remaining ingredients of item ...";
-    for ( [ 2, 6 ], [ 3, 8 ] ) {
+    for ( [ 3, 6 ], [ 4, 8 ] ) {
         my ( $dish_id, $ingredient_id ) = @$_;
 
         ok $t->post_json( "https://localhost/project/1/Test-Project/dish/$dish_id/ingredients/delete",

@@ -28,7 +28,7 @@ is
                 'id'                       => 1,
                 'name'                     => 'pancakes',
                 'comment'                  => 'sweet',
-                'servings'                 => 4,
+                'servings'                 => 2,
                 'preparation'              => '',
                 'description'              => 'Make them really sweet!',
                 'has_prepared_ingredients' => F(),
@@ -75,22 +75,16 @@ is
                 ],
             },
             {
-                'id'                       => 4,
-                'name'                     => 'burger',
+                'id'                       => 2,
+                'name'                     => 'cerials',
                 'comment'                  => '',
-                'servings'                 => 4,
+                'servings'                 => 2,
                 'preparation'              => '',
                 'description'              => '',
                 'has_prepared_ingredients' => F(),
                 'ingredients'              => [],
             }
         ],
-    },
-    {
-        name            => '2nd breakfast',
-        comment         => "",
-        prepared_dishes => [],
-        dishes          => [],
     }
   ],
   "day(2000-01-01)";
@@ -149,37 +143,25 @@ is my $project_plan = $plan->project($project) => array {
                         field preparation        => '';
                         field description        => 'Make them really sweet!';
                         field comment            => 'sweet';
-                        field servings           => 4;
+                        field servings           => 2;
                         end();
                     };
                     item hash {
-                        field id                 => 4;
+                        field id                 => 2;
                         field position           => 2;
                         field meal_id            => 1;
                         field meal               => hash { field id => 1; etc() };
                         field prepare_at_meal_id => U();
                         field from_recipe_id     => U();
-                        field name               => 'burger';
+                        field name               => 'cerials';
                         field preparation        => '';
                         field description        => '';
                         field comment            => '';
-                        field servings           => 4;
+                        field servings           => 2;
                         end();
                     };
                     end();
                 };
-                field prepared_dishes => [];
-                end();
-            };
-            item hash {
-                field id              => 10;
-                field project_id      => 1;
-                field position        => 2;
-                field date            => string '2000-01-01T00:00:00';
-                field name            => '2nd breakfast';
-                field comment         => '';
-                field deletable       => T();
-                field dishes          => [];
                 field prepared_dishes => [];
                 end();
             };
@@ -200,7 +182,7 @@ is my $project_plan = $plan->project($project) => array {
                 field deletable  => F();
                 field dishes     => array {
                     item hash {
-                        field id                 => 2;
+                        field id                 => 3;
                         field position           => 2;
                         field meal_id            => 2;
                         field meal               => hash { field id => 2; etc() };
@@ -210,13 +192,13 @@ is my $project_plan = $plan->project($project) => array {
                         field preparation        => '';
                         field description        => '';
                         field comment            => '';
-                        field servings           => 2;
+                        field servings           => 4;
                         end();
                     };
                 };
                 field prepared_dishes => array {
                     item $bread = hash {
-                        field id                 => 3;
+                        field id                 => 4;
                         field meal_id            => 3;
                         field position           => 3;
                         field meal               => hash { field id => 3; etc() };
@@ -249,6 +231,18 @@ is my $project_plan = $plan->project($project) => array {
                 field comment         => '';
                 end();
             };
+            item hash {
+                field id              => 4;
+                field project_id      => 1;
+                field position        => 2;
+                field date            => string '2000-01-03T00:00:00';
+                field name            => 'midnight snack';
+                field deletable       => T();
+                field dishes          => [];
+                field prepared_dishes => [];
+                field comment         => '';
+                end();
+            };
         };
     };
 },
@@ -260,7 +254,7 @@ subtest deletable => sub {
     ok !$plan->project($project)->[1]{meals}[0]{deletable};
     $db->resultset('Meal')->find(2)->delete_dishes();
     ok !$plan->project($project)->[1]{meals}[0]{deletable};
-    $db->resultset('Dish')->find(3)->update( { prepare_at_meal_id => undef } );
+    $db->resultset('Dish')->find(4)->update( { prepare_at_meal_id => undef } );
     ok $plan->project($project)->[1]{meals}[0]{deletable};
 };
 
@@ -285,8 +279,7 @@ subtest "order of meals from day() and project()" => sub {
         item hash {
             field date  => string '2000-01-01T00:00:00';
             field meals => array {
-                item hash { field name => "breakfast";     etc() };
-                item hash { field name => "2nd breakfast"; etc() };
+                item hash { field name => "breakfast"; etc() };
                 end();
             };
             end();
@@ -304,7 +297,8 @@ subtest "order of meals from day() and project()" => sub {
         item hash {
             field date  => string '2000-01-03T00:00:00';
             field meals => array {
-                item hash { field name => "dinner"; etc() };
+                item hash { field name => "dinner";         etc() };
+                item hash { field name => "midnight snack"; etc() };
                 end()
             };
             end();
